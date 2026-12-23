@@ -14,6 +14,7 @@ import shutil
 import sys
 from datetime import date
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "_site"
@@ -233,7 +234,7 @@ def head(profile, title, description, path, og, extra=""):
 
 def nav(profile, home):
     p = "" if home else "/"
-    who = "" if home else f'<a class="who" href="/">{esc(profile["name"])}</a>'
+    who = "" if home else f'<a class="who notranslate" translate="no" href="/">{esc(profile["name"])}</a>'
     return f'''<header class="top wrap">
 <nav aria-label="Main">{who}<a class="wide-only" href="{p}#about">About</a><a href="{p}#projects">Projects</a><a href="{p}#skills">Skills</a><a href="{p}#experience">Experience</a><a href="{p}#contact">Contact</a></nav>
 <button type="button" class="theme" hidden>Blueprint</button>
@@ -246,14 +247,15 @@ def contact(profile, projects, p=None):
     return f'''<footer id="contact" class="contact wrap">
 <h2 class="onrule">Let’s talk</h2>
 <div class="rule"><span class="sitter" aria-hidden="true"></span></div>
+{f'<p class="say">{esc(profile["contactLine"])}</p>' if profile.get("contactLine") else ""}
+<p class="cta"><a class="btn main" href="mailto:{esc(profile["email"])}">Email me</a></p>
+<p class="email"><span id="address" class="notranslate" translate="no">{esc(profile["email"])}</span> <button type="button" class="copy" hidden>Copy address</button></p>
 <ul class="links">
-<li><a href="mailto:{esc(profile["email"])}">Email me</a></li>
 <li><a href="{esc(profile["linkedin"])}">LinkedIn</a></li>
 <li><a href="{esc(profile["github"])}">GitHub</a></li>
 <li><a href="/resume/">Resume</a></li>
 {social}
 </ul>
-<p class="email"><span id="address">{esc(profile["email"])}</span> <button type="button" class="copy" hidden>Copy address</button></p>
 {title_block(profile, projects, p)}
 </footer>
 </body>
@@ -299,6 +301,16 @@ def process(profile, projects):
 </section>'''
 
 
+def facts(profile):
+    """What a recruiter wants to know first."""
+    cells = "".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in profile.get("facts", []))
+    return f'<dl class="glance">{cells}</dl>' if cells else ""
+
+
+def write_to(profile, subject):
+    return f'mailto:{esc(profile["email"])}?subject={quote(subject)}'
+
+
 def hello():
     """The box under the globe. The languages are in data/names.json, and assets/js/hello.js fills the list."""
     return '''<div class="tongue"><label for="language">View my work in your language</label>
@@ -323,7 +335,7 @@ def roles(profile, projects):
             p = by[pid]
             proof.append(f'<li><a href="{esc(study_url(p) or p["code"])}">{esc(p["name"])}</a><p class="soft">{esc(text)}</p></li>')
         buttons.append(f'<li><button type="button" class="role" data-tool="{esc(x["tool"])}" aria-controls="role{i}">{esc(x["role"])}</button></li>')
-        panels.append(f'<div class="rolepanel" id="role{i}"><h3 class="onlyplain">{esc(x["role"])}</h3><p class="pitch">{esc(x["pitch"])}</p><ul class="proof">{"".join(proof)}</ul><p class="soft">Tools: {esc(", ".join(x["skills"]))}.</p></div>')
+        panels.append(f'<div class="rolepanel" id="role{i}"><h3 class="onlyplain">{esc(x["role"])}</h3><p class="pitch">{esc(x["pitch"])}</p><ul class="proof">{"".join(proof)}</ul><p class="soft">Tools: {esc(", ".join(x["skills"]))}.</p><p class="acts"><a href="{write_to(profile, x["role"] + " role")}">Email me about this role</a><a href="/resume/">Read my resume</a></p></div>')
     return f'''
 <section id="roles" class="wrap block" aria-labelledby="hiring">
 <h2 id="hiring">What are you hiring for?</h2>
@@ -459,13 +471,14 @@ def home(profile, skills, projects):
     education = "".join(f'<li><p class="when">{esc(e["when"])}</p><div><h3>{esc(e["place"])}</h3><p class="soft">{esc(e["text"])}</p></div></li>' for e in profile["education"])
     return head(profile, profile["seoTitle"], profile["seoDescription"], "/", "home", ld) + nav(profile, True) + track([("about", "About"), ("roles", "Roles", 1), ("projects", "Projects"), ("how", "How I build", 1), ("all", f"All {len(projects)}", 1), ("skills", "Skills"), ("experience", "Experience"), ("contact", "Contact")]) + f'''<main id="main">
 <section class="hero wrap">
-<div class="name"><p class="hi" aria-hidden="true"><span id="hi">Hello, I’m</span></p><h1 class="onrule"><span id="name">{esc(profile["name"])}</span></h1></div>
+<div class="name"><p class="hi" aria-hidden="true"><span id="hi" class="notranslate" translate="no">Hello, I’m</span></p><h1 class="onrule"><span id="name" class="notranslate" translate="no">{esc(profile["name"])}</span></h1></div>
 <div class="man"><button type="button" class="engineer" id="engineer" aria-label="Engineer holding the flag of Bangladesh. Press to make him jump and juggle." hidden></button><button type="button" class="still" aria-pressed="false" aria-label="Pause the engineer"><i></i></button></div>
 <div class="rule"></div>
 <p class="say">{esc(profile["headline"])}</p>
 <div class="intro">
 <p class="soft">{esc(profile["intro"])}</p>
 <p class="cta"><a class="btn main" href="#projects">See projects</a><a class="btn" href="{esc(profile["resume"])}" download>Download resume</a><a class="plainlink" href="#contact">Contact me</a></p>
+{facts(profile)}
 </div>
 <div class="globe"><div class="ball"><canvas role="img" aria-label="A globe. The box below it, “View my work in your language”, does the same without it."></canvas><span class="pin" hidden></span><div class="me" aria-hidden="true" hidden><p></p></div></div>
 {hello()}</div>
@@ -595,7 +608,7 @@ def resume(profile, skills, projects):
     part = lambda title, items: f'<section class="part"><h2>{title}</h2><ul class="cv">{items}</ul></section>'
     bare = lambda u: re.sub(r"^https?://(www\.)?|/$", "", u)
     return head(profile, f'Resume of {profile["name"]}', r["summary"], "/resume/", "home") + nav(profile, False) + f'''<main id="main" class="wrap study resume">
-<h1 class="onrule">{esc(profile["name"])}</h1>
+<h1 class="onrule notranslate" translate="no">{esc(profile["name"])}</h1>
 <div class="rule"></div>
 <div class="intro">
 <p class="say">{esc(r["title"])}</p>

@@ -147,6 +147,10 @@ It is in two places, so change both:
 
 The flag of Bangladesh is always in one hand. The things in his other hand are the list `names` in `assets/js/engineer.js`, under "hero": `"ai", "network", "code", "learn", "chat", "data"`. You can change the order, or add `"laptop"`, `"server"`, `"camera"` or `"wrench"`.
 
+### When you start looking for something else, or get the job
+
+In `data/profile.json`, change `"facts"` (the four facts beside the globe) and `"contactLine"` (the sentence under "Let's talk"). Change the same sentence in `data/resume.json`, under `"summary"`.
+
 ### Change the hiring section, education or hobbies
 
 They are in `data/profile.json`, under `"roles"`, `"education"` and `"hobbies"`. In `"roles"`, each proof is a project's `id` and one sentence.

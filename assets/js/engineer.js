@@ -121,7 +121,7 @@ const ITEMS = {
 };
 
 // The flag of Bangladesh on a pole that stands on the ground. wave(t) moves the cloth; t is in seconds.
-function banner(parent, x = 36, top = -214, w = 82) {
+export function banner(parent, x = 36, top = -214, w = 82) {
   const g = el("g", {}, parent), h = w * 0.6;
   el("path", { d: `M${x} 0 V${top}`, stroke: "var(--ink)", "stroke-width": 3.4, "stroke-linecap": "round" }, g);
   el("circle", { cx: x, cy: top - 2, r: 4, fill: "var(--lily)" }, g);

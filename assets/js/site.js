@@ -65,6 +65,17 @@ const seen = (el, fn, threshold = 0.6) => {
   io.observe(el);
 };
 
+// When Google Translate shows this page, its bar lies at the top: everything that sticks moves below it.
+if (location.hostname.endsWith(".translate.goog")) {
+  let last = 0;
+  const under = () => {
+    const h = Math.round(document.getElementById("gt-nvframe")?.getBoundingClientRect().height || 0);
+    if (h !== last) root.style.setProperty("--bar", `${(last = h)}px`);
+  };
+  addEventListener("scroll", under, { passive: true });
+  under();
+}
+
 // ---------------------------------------------------------------- the menu line that follows the reader
 const track = $(".track");
 if (track) {

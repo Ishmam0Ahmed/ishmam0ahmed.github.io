@@ -29,6 +29,9 @@ export async function hello(man, calm) {
   const world = await (await fetch("/assets/world/world.json")).json();
   await breathe();
   const { names } = world, fonts = new Map();
+  // Is this page being read through Google Translate? Then he is already in that language.
+  const seen = location.hostname.endsWith(".translate.goog") && new URLSearchParams(location.search).get("_x_tr_tl");
+  const reading = seen && Object.keys(names).find((l) => (GOOGLE[l] || l) === seen);
   let turn = 0, shown = "en", landed = false;
 
   const font = (lang) => {
@@ -131,7 +134,9 @@ export async function hello(man, calm) {
     bubble.textContent = `Here I am in ${n.language}`;
     const to = (path) => (lang === "en" ? path : `https://translate.google.com/translate?sl=en&tl=${GOOGLE[lang] || lang}&u=${encodeURIComponent(SITE + path)}`);
     const link = (text, path, main) => make("a", { className: main ? "btn main" : "btn", href: to(path) }, text, make("span", { className: "vh", textContent: ` in ${n.language}` }));
-    doors.replaceChildren(lang === "en" ? link("My projects", "#projects", true) : link("My website", "/", true), link("My resume", "/resume/"));
+    const inside = (text, path, main) => make("a", { className: main ? "btn main" : "btn", href: path }, text);
+    if (lang === reading) doors.replaceChildren(inside("My projects", "#projects", true), inside("My resume", `/resume/${location.search}`));
+    else doors.replaceChildren(lang === "en" ? link("My projects", "#projects", true) : link("My website", "/", true), link("My resume", "/resume/"));
     status.textContent = `${n.language} chosen. Two links follow.`;
     const more = langs.map((l) => {
       const b = make("button", { type: "button", textContent: names[l].language });
@@ -236,7 +241,7 @@ export async function hello(man, calm) {
   });
   input.addEventListener("blur", () => {
     shut();
-    if (!input.value.trim() && chosen) home();
+    if (!input.value.trim() && chosen && !reading) home();
     else input.value = chosen;
   });
   list.addEventListener("pointerdown", (e) => e.pointerType === "mouse" && e.preventDefault()); // the box keeps the focus
@@ -246,6 +251,7 @@ export async function hello(man, calm) {
     if (o) take([...list.children].indexOf(o));
   });
   clear.addEventListener("click", () => {
+    if (reading) return location.assign(SITE);
     home();
     input.focus({ preventScroll: true });
   });
@@ -256,11 +262,16 @@ export async function hello(man, calm) {
   if (calm.matches) {
     globe.centre = [90.4, 18];
     globe.draw();
+    if (reading) choose(names[reading].country, reading);
   } else {
     globe.centre = [20, 20];
     globe.draw();
-    man.land().then(() => !globe.picked && !globe.moving && globe.pick(null));
+    man.land().then(() => {
+      if (reading) choose(names[reading].country, reading);
+      else if (!globe.picked && !globe.moving) globe.pick(null);
+    });
   }
+  if (reading) say(reading, true);
 
   return {
     find: (q) => {

@@ -2,7 +2,26 @@
   "name": "Ishmam Ahmed",
   "siteUrl": "https://ishmam0ahmed.github.io",
   "headline": "I build AI models and the software around them, and I test each one against something simpler before I trust it.",
-  "intro": "Final-year Computer Science student in Dhaka, majoring in Data Science at East West University. I graduate in 2027 and I’m looking for AI Engineer, ML Engineer and Software Engineer roles.",
+  "intro": "Final-year Computer Science student at East West University, majoring in Data Science. Every project here has a live demo and its code.",
+  "facts": [
+    [
+      "Looking for",
+      "A full-time AI, ML or software job"
+    ],
+    [
+      "Can start",
+      "After graduating in 2027"
+    ],
+    [
+      "Lives in",
+      "Dhaka, Bangladesh"
+    ],
+    [
+      "Speaks",
+      "Bangla and fluent English"
+    ]
+  ],
+  "contactLine": "I’m looking for a full-time AI, ML or software job after I graduate in 2027. If you’re hiring, write to me.",
   "seoTitle": "Ishmam Ahmed, AI, ML and Software Engineer in Dhaka",
   "seoDescription": "AI, machine learning and software projects by Ishmam Ahmed, each with a live demo and its code. Computer Science student at East West University, graduating 2027.",
   "email": "ishmam126ahmed@mail.com",
@@ -24,7 +43,7 @@
     },
     {
       "title": "Also",
-      "text": "Member of the EWU Cyber Security Club. I speak Bangla and fluent English."
+      "text": "Member of the EWU Cyber Security Club."
     }
   ],
   "experience": [

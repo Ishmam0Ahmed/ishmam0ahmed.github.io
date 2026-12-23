@@ -167,9 +167,12 @@ def plot(m, names=None, small=False):
 </div>'''
 
 
+RESUME = {"id": "resume", "name": "Resume"}
+
+
 def sheets(projects):
-    """Every page is a numbered sheet: the home page is 1, then the projects in order."""
-    return [None] + [p for p in projects if study_url(p)]
+    """Every page is a numbered sheet: the home page is 1, then the projects in order, then the resume."""
+    return [None] + [p for p in projects if study_url(p)] + [RESUME]
 
 
 def title_block(profile, projects, p=None):
@@ -177,7 +180,7 @@ def title_block(profile, projects, p=None):
     s = sheets(projects)
     n = s.index(p) if p in s else 0
     nxt = s[(n + 1) % len(s)]
-    after = f'<a href="{study_url(nxt)}">{esc(nxt["name"])}</a>' if nxt else '<a href="/">Home</a>'
+    after = f'<a href="{study_url(nxt) or "/resume/"}">{esc(nxt["name"])}</a>' if nxt else '<a href="/">Home</a>'
     today = date.today()
     cells = [("Drawn by", esc(profile["name"])), ("Title", esc(p["name"]) if p else "Portfolio"), ("Sheet", f"{n + 1} of {len(s)}"),
              ("Revised", f"{today.day} {today:%B %Y}"), ("Next sheet", after)]
@@ -247,7 +250,7 @@ def contact(profile, projects, p=None):
 <li><a href="mailto:{esc(profile["email"])}">Email me</a></li>
 <li><a href="{esc(profile["linkedin"])}">LinkedIn</a></li>
 <li><a href="{esc(profile["github"])}">GitHub</a></li>
-<li><a href="{esc(profile["resume"])}">Resume (PDF)</a></li>
+<li><a href="/resume/">Resume</a></li>
 {social}
 </ul>
 <p class="email"><span id="address">{esc(profile["email"])}</span> <button type="button" class="copy" hidden>Copy address</button></p>
@@ -297,12 +300,12 @@ def process(profile, projects):
 
 
 def hello():
-    """The list of countries beside the globe. The greetings are in data/names.json."""
-    world = json.loads((ROOT / "assets/world/world.json").read_text(encoding="utf-8"))
-    options = "".join(f'<option value="{c[0]}">{esc(c[1])}</option>' for c in world["countries"])
-    return f'''<div class="hello"><label for="country">Say hello in your language</label>
-<select id="country"><option value="">Choose your country</option>{options}</select>
-<div class="answer" aria-live="polite"></div></div>'''
+    """The box under the globe. The languages are in data/names.json, and assets/js/hello.js fills the list."""
+    return '''<div class="tongue"><label for="language">View my work in your language</label>
+<div class="combo"><input id="language" type="text" role="combobox" aria-expanded="false" aria-controls="languages" aria-autocomplete="list" placeholder="Search a language or country" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+<ul id="languages" role="listbox" aria-label="Languages and countries" hidden></ul></div>
+<p class="doors"></p><p class="vh" id="chosen" role="status"></p>
+<div class="extra"><p class="soft">Or turn the globe and press a country.</p></div></div>'''
 
 
 def roles(profile, projects):
@@ -457,15 +460,15 @@ def home(profile, skills, projects):
     return head(profile, profile["seoTitle"], profile["seoDescription"], "/", "home", ld) + nav(profile, True) + track([("about", "About"), ("roles", "Roles", 1), ("projects", "Projects"), ("how", "How I build", 1), ("all", f"All {len(projects)}", 1), ("skills", "Skills"), ("experience", "Experience"), ("contact", "Contact")]) + f'''<main id="main">
 <section class="hero wrap">
 <div class="name"><p class="hi" aria-hidden="true"><span id="hi">Hello, I’m</span></p><h1 class="onrule"><span id="name">{esc(profile["name"])}</span></h1></div>
-<div class="man"><button type="button" class="engineer" id="engineer" aria-label="Engineer holding a laptop. Press to make him jump and juggle." hidden></button></div>
+<div class="man"><button type="button" class="engineer" id="engineer" aria-label="Engineer holding the flag of Bangladesh. Press to make him jump and juggle." hidden></button><button type="button" class="still" aria-pressed="false" aria-label="Pause the engineer"><i></i></button></div>
 <div class="rule"></div>
 <p class="say">{esc(profile["headline"])}</p>
 <div class="intro">
 <p class="soft">{esc(profile["intro"])}</p>
 <p class="cta"><a class="btn main" href="#projects">See projects</a><a class="btn" href="{esc(profile["resume"])}" download>Download resume</a><a class="plainlink" href="#contact">Contact me</a></p>
-{hello()}
 </div>
-<div class="globe"><canvas role="img" aria-label="A globe. The list called “Say hello in your language” does the same without it."></canvas><span class="pin" hidden></span><p class="soft hint">Turn the globe and press a country.</p></div>
+<div class="globe"><div class="ball"><canvas role="img" aria-label="A globe. The box below it, “View my work in your language”, does the same without it."></canvas><span class="pin" hidden></span><div class="me" aria-hidden="true" hidden><p></p></div></div>
+{hello()}</div>
 </section>
 
 <section id="about" class="wrap block about">
@@ -575,6 +578,40 @@ def study(profile, p, projects):
 ''' + contact(profile, projects, p)
 
 
+def resume(profile, skills, projects):
+    """The resume as a page, so that a browser can translate it. The project texts are in data/resume.json."""
+    r = load("resume.json")
+    by = {p["id"]: p for p in projects}
+    work = []
+    for x in r["projects"]:
+        p = by.get(x["id"])
+        if not p:
+            raise DataError(f'data/resume.json: there is no project with the id "{x["id"]}"')
+        work.append(f'<li><h3><a href="{esc(study_url(p) or p["code"])}">{esc(p["name"])}</a></h3><p>{esc(x["text"])}</p><p class="soft">{esc(x["tools"])}</p></li>')
+    known = "".join(f'<li><h3>{esc(g["group"])}</h3><p>{esc(", ".join(g["skills"]))}</p></li>' for g in skills)
+    school = "".join(f'<li><h3>{esc(e["place"])}</h3><p>{esc(e["text"])}</p><p class="soft">{esc(e["when"])}</p></li>' for e in profile["education"])
+    jobs = "".join(f'<li><h3>{esc(j["role"])}</h3><p>{esc(j["place"])}{when(j)}{". " + esc(j["text"]) if j.get("text") else ""}</p></li>' for j in profile["experience"])
+    more = "".join(f'<li><p>{esc(x)}</p></li>' for x in r["awards"])
+    part = lambda title, items: f'<section class="part"><h2>{title}</h2><ul class="cv">{items}</ul></section>'
+    bare = lambda u: re.sub(r"^https?://(www\.)?|/$", "", u)
+    return head(profile, f'Resume of {profile["name"]}', r["summary"], "/resume/", "home") + nav(profile, False) + f'''<main id="main" class="wrap study resume">
+<h1 class="onrule">{esc(profile["name"])}</h1>
+<div class="rule"></div>
+<div class="intro">
+<p class="say">{esc(r["title"])}</p>
+<div><p>{esc(r["summary"])}</p>
+<p class="cta"><a class="btn main" href="{esc(profile["resume"])}" download>Download PDF</a><button type="button" class="btn printer" hidden>Print this page</button></p></div>
+</div>
+<ul class="reach"><li>Dhaka, Bangladesh</li><li><a href="mailto:{esc(profile["email"])}">{esc(profile["email"])}</a></li><li><a href="{esc(profile["siteUrl"])}">{bare(profile["siteUrl"])}</a></li><li><a href="{esc(profile["github"])}">{bare(profile["github"])}</a></li><li><a href="{esc(profile["linkedin"])}">{bare(profile["linkedin"])}</a></li></ul>
+{part("Projects", "".join(work))}
+{part("Skills", known)}
+{part("Education", school)}
+{part("Experience", jobs)}
+{part("Awards and more", more)}
+</main>
+''' + contact(profile, projects, RESUME)
+
+
 def missing(profile, projects):
     return head(profile, "Page not found", "This page doesn’t exist.", "/404.html", "home", '<meta name="robots" content="noindex">\n') + nav(profile, False) + '''<main id="main" class="wrap study">
 <h1 class="onrule">Not here</h1>
@@ -597,7 +634,9 @@ def build():
     (OUT / "assets/world/world.json").write_text(json.dumps(world, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (OUT / "index.html").write_text(home(profile, skills, projects), encoding="utf-8")
     (OUT / "404.html").write_text(missing(profile, projects), encoding="utf-8")
-    urls = ["/"]
+    (OUT / "resume").mkdir()
+    (OUT / "resume/index.html").write_text(resume(profile, skills, projects), encoding="utf-8")
+    urls = ["/", "/resume/"]
     for p in projects:
         url = study_url(p)
         if url:

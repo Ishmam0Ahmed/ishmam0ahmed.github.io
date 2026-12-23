@@ -36,10 +36,21 @@ const man = hero && heroEngineer(hero);
 let world = null;
 if (man) {
   hello(man, calm).then((w) => (world = w)).catch(async () => { // no globe: he still lands and juggles
-    $(".globe").hidden = $(".hello").hidden = true;
-    await man.land();
-    man.perform(2);
+    $(".globe").hidden = true;
+    man.land();
   });
+  const still = $(".still");
+  if (calm.matches) still.hidden = true;
+  still.addEventListener("click", () => {
+    const on = still.getAttribute("aria-pressed") !== "true";
+    still.setAttribute("aria-pressed", String(on));
+    man.pause(on);
+  });
+}
+const printer = $(".printer");
+if (printer) {
+  printer.hidden = false;
+  printer.addEventListener("click", () => print());
 }
 const camera = $(".photographer");
 if (camera) photographer(camera);
@@ -235,7 +246,7 @@ if (term) {
       print("linkedin  ", { text: d.contact.linkedin.replace("https://www.", ""), url: d.contact.linkedin });
       print("github    ", { text: d.contact.github.replace("https://", ""), url: d.contact.github });
     }],
-    resume: ["open my resume", () => print({ text: "Ishmam-Ahmed-CV.pdf", url: d.contact.resume })],
+    resume: ["open my resume", () => print({ text: "Read it here", url: "/resume/" }, " or ", { text: "download the PDF", url: d.contact.resume }, ".")],
     jump: ["make the engineer at the top jump and juggle", () => {
       print("Up he goes.");
       hero.scrollIntoView({ block: "center", behavior: calm.matches ? "auto" : "smooth" });

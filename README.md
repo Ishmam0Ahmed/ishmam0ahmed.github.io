@@ -130,9 +130,22 @@ Add the filter to the address: <https://ishmam0ahmed.github.io/#software> for so
 
 All in `data/profile.json`. New award: edit the `Awards` text.
 
-### Change a greeting or your name in one language
+### The box "View my work in your language"
 
-Open `data/names.json`. Each line is one language: `language` is its English name, `hello` is the greeting, and `name` is your name in that script. Languages that use English letters have no `name` line, so your name stays as it is. The font files hold only the letters used now, so if you add a new letter in another script, ask Claude to rebuild the fonts.
+A visitor searches for a language or a country, or presses one on the globe. The globe turns there, a small you lands on it with the flag of Bangladesh, and two links open the website and the resume in that language through Google Translate. Until someone chooses, everything is in English.
+
+The languages are in `data/names.json`. Each line is one language: `language` is its English name, `native` is what its speakers call it, `country` is where the globe turns, `also` holds other words people may type, `hello` is the greeting, and `name` is your name in that script. Languages that use English letters have no `name`, so your name stays as it is. The font files hold only the letters used now, so if you add a new letter in another script, ask Claude to rebuild the fonts.
+
+### Your resume
+
+It is in two places, so change both:
+
+- **The page** <https://ishmam0ahmed.github.io/resume/>, which can be read in every language. Its project texts and awards are in `data/resume.json`. The skills, education and experience come from the files the rest of the site uses, so they update by themselves.
+- **The PDF** `assets/files/Ishmam-Ahmed-CV.pdf`. Upload a new file with the same name, or ask Claude to make it.
+
+### What the engineer holds
+
+The flag of Bangladesh is always in one hand. The things in his other hand are the list `names` in `assets/js/engineer.js`, under "hero": `"ai", "network", "code", "learn", "chat", "data"`. You can change the order, or add `"laptop"`, `"server"`, `"camera"` or `"wrench"`.
 
 ### Change the hiring section, education or hobbies
 
@@ -150,7 +163,7 @@ Open `assets/css/style.css`. The first lines hold `--skin`, `--hair`, `--beard`,
 
 ### Replace the CV or photo
 
-- CV: upload the new PDF to `assets/files/` with the same name, `Ishmam-Ahmed-CV.pdf`. **Check first that it has no CGPA on it.**
+- CV: upload the new PDF to `assets/files/` with the same name, `Ishmam-Ahmed-CV.pdf`.
 - Photo: upload to `assets/images/` as `ishmam-ahmed.webp`, portrait shape (4:5).
 
 ### Or ask Claude
@@ -192,7 +205,8 @@ Open <http://localhost:8000>.
 | `data/quality-gate.json` | The numbers behind the terminal's `test` command, from the credit risk API |
 | `data/scorecard.json` | Points for "Score an applicant", from the credit risk project |
 | `case-studies/*.md` | One file for each case study page |
-| `assets/files/` | The AI, ML and software resume as a PDF, without the CGPA |
+| `data/resume.json` | The project texts and awards on the resume page |
+| `assets/files/` | The AI, ML and software resume as a PDF |
 | `assets/thumbs/` | Small picture for each project in "Everything I've built" |
 | `assets/images/`, `assets/og/` | Pictures (`-800` is the smaller copy for phones); `og` holds the previews shown on Facebook and LinkedIn |
 | `assets/profile/` | The four moving drawings that your GitHub profile page shows. Keep their names |

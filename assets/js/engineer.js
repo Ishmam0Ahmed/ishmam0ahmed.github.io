@@ -45,6 +45,24 @@ function joint(ax, ay, bx, by, l1, l2, side) {
 }
 
 const ITEMS = {
+  ai: (g) => {
+    el("path", { d: [-14, 0, 14].map((k) => `M${k} -50 V12 M-31 ${k - 19} H31`).join(" "), stroke: "var(--ink)", "stroke-width": 4.6, "stroke-linecap": "round" }, g);
+    el("rect", { x: -25, y: -44, width: 50, height: 50, rx: 5, fill: "var(--ink)" }, g);
+    el("rect", { x: -19.5, y: -38.5, width: 39, height: 39, rx: 2, fill: "var(--lily)" }, g);
+    el("path", { d: "M-13.5 -10 L-5.5 -29 H-4 L4 -10 M-10.5 -16 H1 M11.5 -29.5 V-9.5", fill: "none", stroke: "var(--on)", "stroke-width": 4.8, "stroke-linejoin": "round" }, g);
+  },
+  learn: (g) => { // points, and the curve that was learned from them
+    el("rect", { x: -35, y: -42, width: 70, height: 56, rx: 4, fill: "var(--leaf)", stroke: "var(--ink)", "stroke-width": 3 }, g);
+    el("path", { d: "M-25 -33 V5 H27", fill: "none", stroke: "var(--ink)", "stroke-width": 2.4 }, g);
+    el("path", { d: "M-20 0 Q-2 -2 4 -16 Q9 -30 24 -32", fill: "none", stroke: "var(--lily)", "stroke-width": 4.4, "stroke-linecap": "round" }, g);
+    for (const [x, y] of [[-17, -8], [-8, 0], [-3, -13], [6, -8], [3, -27], [14, -22], [18, -35]]) el("circle", { cx: x, cy: y, r: 2.9, fill: "var(--ink)" }, g);
+  },
+  code: (g) => {
+    el("rect", { x: -35, y: -42, width: 70, height: 54, rx: 4, fill: "var(--ink)" }, g);
+    el("rect", { x: -31.5, y: -31, width: 63, height: 39.5, fill: "var(--bg)" }, g);
+    for (const x of [-28, -20, -12]) el("circle", { cx: x, cy: -36.6, r: 2.4, fill: "var(--lily)" }, g);
+    el("path", { d: "M-12 -21 L-22 -11 L-12 -1 M12 -21 L22 -11 L12 -1 M5 -24 L-5 2", fill: "none", stroke: "var(--lily)", "stroke-width": 4.4, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+  },
   laptop: (g) => {
     el("path", { d: "M-31 4 L31 4 L36 13 L-36 13 Z", fill: "var(--soft)" }, g);
     el("rect", { x: -29, y: -34, width: 58, height: 39, rx: 4, fill: "var(--ink)" }, g);
@@ -101,6 +119,26 @@ const ITEMS = {
     }
   },
 };
+
+// The flag of Bangladesh on a pole that stands on the ground. wave(t) moves the cloth; t is in seconds.
+function banner(parent, x = 36, top = -214, w = 82) {
+  const g = el("g", {}, parent), h = w * 0.6;
+  el("path", { d: `M${x} 0 V${top}`, stroke: "var(--ink)", "stroke-width": 3.4, "stroke-linecap": "round" }, g);
+  el("circle", { cx: x, cy: top - 2, r: 4, fill: "var(--lily)" }, g);
+  const cloth = el("path", { fill: "#006A4E", stroke: "var(--ink)", "stroke-width": 1.4, "stroke-linejoin": "round" }, g), sun = el("path", { fill: "#F42A41" }, g);
+  const line = (points) => `M${points.map((p) => p.map((v) => v.toFixed(1)).join(" ")).join("L")}Z`;
+  const steps = [...Array(13)].map((_, i) => (i / 12) * w), round = [...Array(28)].map((_, i) => (i / 28) * 2 * Math.PI);
+  g.wave = (t) => {
+    const at = (u, v) => {
+      const k = u / w, bend = Math.sin(k * 5.4 - t * 4.4);
+      return [x + 1.5 + u - 3 * k + 1.6 * k * bend, top + 4 + v + bend * w * 0.06 * Math.min(1, k * 1.6) + 3 * k * k];
+    };
+    cloth.setAttribute("d", line([...steps.map((u) => at(u, 0)), ...[...steps].reverse().map((u) => at(u, h))]));
+    sun.setAttribute("d", line(round.map((a) => at(w * 0.45 + w * 0.2 * Math.cos(a), h / 2 + w * 0.2 * Math.sin(a)))));
+  };
+  g.wave(0);
+  return g;
+}
 
 export class Engineer {
   constructor(svg) {
@@ -294,44 +332,119 @@ export class Juggler {
 
 // ---------------------------------------------------------------- hero
 
+// He always has the flag of Bangladesh. His other hand shows one thing after another: AI, a neural network, code,
+// a model learning, a chatbot, data. Then he juggles three of them, and waves the flag again.
 export function heroEngineer(button) {
   button.hidden = false;
   const svg = el("svg", { viewBox: "-100 -250 200 250", "aria-hidden": "true" }, button);
   const shadow = el("ellipse", { cx: 0, cy: 1, rx: 30, ry: 4, fill: "var(--ink)", opacity: 0 }, svg);
   const e = new Engineer(svg);
-  const names = ["laptop", "network", "chat", "server", "data", "wrench", "camera"];
-  const said = { laptop: "a laptop", data: "a database", network: "a neural network", wrench: "a wrench", chat: "a chatbot", server: "a server", camera: "a camera" };
-  let i = 0, busy = false;
-  const place = (y, turn) => e.back.setAttribute("transform", `translate(0 ${y}) rotate(${turn})`);
-  const stand = { hip: [0, -91], footL: [-10, 0], footR: [10, 0], handL: [-31, -92], handR: [31, -92], tilt: 0, look: [0, 0] };
+  const names = ["ai", "network", "code", "learn", "chat", "data"];
+  const flag = banner(e.root);
+  e.root.insertBefore(flag, e.back);
+  e.root.append(e.head); // what he throws passes behind his head
+
+  const chest = { hip: [0, -91], footL: [-10, 0], footR: [10, 0], handL: [-31, -92], handR: [31, -92], elbowL: -1, elbowR: -1, tilt: 0, look: [0, 0], kneeL: 1, kneeR: -1, lean: 0, turn: 0 };
+  const POLE = [36, -112], PALM = [-45, -114];
   const bump = (t, a, b) => (t > a && t < b ? Math.sin(((t - a) / (b - a)) * Math.PI) : 0);
-  e.root.append(e.head); // what he throws in a jump passes behind his head
-  e.hold(names[0]);
-  place(-98, 0);
-  e.draw(stand);
+  const thing = (x, y, turn, s) => e.back.setAttribute("transform", `translate(${x} ${y}) rotate(${turn}) scale(${s})`);
 
-  // He drops onto the line and bends his knees.
-  const land = () => play(760, (t) => {
-    const f = clamp(t / 0.52), air = 430 * (1 - f * f), dip = 24 * bump(t, 0.52, 1);
-    place(-98 - air + dip, 0);
-    shadow.setAttribute("opacity", 0.16 * f * (t < 0.52 ? 1 : 0));
-    e.draw({ hip: [0, -91 - air + dip], footL: [-10 - 6 * (1 - f), -air, 16 * (1 - f)], footR: [10 + 6 * (1 - f), -air, -10 * (1 - f)], handL: [-31, -92 - air + dip], handR: [31, -92 - air + dip], look: [0, 1.2 * (1 - f)] });
-  });
+  let i = 0, busy = true, paused = false, seen = true, clock = 0, walk = null, timer = 0, step = 0;
+  let hand = [...PALM], lift = 0, eyes = [0, 0], mouse = null, mouseAt = -9, tip = 0;
+  // One round, as [what he does, seconds]
+  const round = [["flag", 2.8], ...names.flatMap(() => [["toss", 0.74], ["show", 1.9]]), ["juggle", 0], ["show", 1.4], ["away", 0.6]];
+  let k = 0, begun = 0, swapped = false;
+  const next = (to = (k + 1) % round.length) => {
+    k = to;
+    begun = clock;
+    swapped = false;
+  };
+  const empty = () => !e.back.firstChild;
 
-  // He crouches, jumps, throws what he's holding and lands with the next thing.
+  // The pose at this moment. dt is how long ago the last one was; 0 puts everything in its place at once.
+  function render(dt) {
+    const [what, long] = round[k], t = clock - begun, u = long ? clamp(t / long) : 0, near = dt ? 1 - Math.exp(-dt * 13) : 1;
+    let to = PALM, up = 0, look = [0, 0], turn = 0, y = 0, flying = false;
+    if (what === "flag") {
+      const w = Math.min(1, u * 5, (1 - u) * 5);
+      to = calm.matches ? [-40, -98] : [-46 + 10 * Math.sin(t * 9) * w, -114 - 50 * w];
+      up = w;
+      look = [0.7 * w, -0.8 * w];
+    } else if (what === "show") {
+      const s = Math.min(1, u * 6, (1 - u) * 6);
+      to = [PALM[0] + 3.4 * Math.sin(t * 7.2) * s, PALM[1] - 5 * Math.abs(Math.sin(t * 7.2)) * s];
+      turn = 8 * Math.sin(t * 7.2) * s;
+      look = [-0.75, -0.25];
+    } else if (what === "toss" || what === "away") {
+      const f = clamp((u - 0.12) / 0.76), gone = what === "away";
+      flying = f > 0 && f < 1;
+      if (what === "toss" && f >= 0.5 && !swapped) {
+        swapped = true;
+        i = empty() ? i : (i + 1) % names.length;
+        e.hold(names[i]);
+      }
+      if (gone && u >= 1) e.back.replaceChildren();
+      y = gone ? -430 * ease(f) : swapped && k === 1 ? -430 * (1 - f) * 2 : -4 * 104 * f * (1 - f);
+      turn = -360 * f;
+      to = [PALM[0], PALM[1] + 9 * bump(u, 0, 0.14) - 16 * bump(u, 0.1, 0.45) + 9 * bump(u, 0.84, 1)];
+      look = [-0.6, -1.2 * Math.sin(f * Math.PI)];
+    }
+    if (mouse && clock - mouseAt < 2.4) look = mouse;
+    hand = hand.map((v, n) => mix(v, to[n], near));
+    lift = mix(lift, up, near);
+    eyes = eyes.map((v, n) => mix(v, look[n], dt ? 1 - Math.exp(-dt * 7) : 1));
+    tip = mix(tip, eyes[0] * 5, near);
+    const rise = -15 * lift, sway = 3.4 * lift * Math.sin(clock * 5);
+    flag.setAttribute("transform", `translate(0 ${rise}) rotate(${sway} ${POLE[0]} ${POLE[1]})`);
+    const low = flying ? PALM : hand;
+    thing(low[0] - 1, low[1] - 19 + y, turn, 0.76);
+    const breath = 0.9 * Math.sin(clock * 2.4);
+    e.draw({ ...chest, y: 0, hip: [0, -91 + breath], handL: hand, handR: [POLE[0], POLE[1] + rise], elbowL: hand[1] < -140 ? 1 : -1, look: eyes, tilt: tip, ...(walk || {}) });
+  }
+
+  // The clock runs while he is on the screen.
+  let last = 0, id = 0;
+  const running = () => !calm.matches && !paused && seen && !document.hidden;
+  const tick = (now) => {
+    id = 0;
+    if (!running()) return (last = 0);
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+    last = now;
+    clock += dt;
+    flag.wave(clock);
+    if (!busy) {
+      const [what, long] = round[k];
+      if (!walk && what === "juggle") perform(2);
+      else {
+        render(dt);
+        if (clock - begun >= long) next();
+      }
+    }
+    id = requestAnimationFrame(tick);
+  };
+  const go = () => {
+    if (!id && running()) id = requestAnimationFrame(tick);
+  };
+  new IntersectionObserver(([x]) => {
+    seen = x.isIntersecting;
+    go();
+  }).observe(button);
+  document.addEventListener("visibilitychange", go);
+
+  // He crouches, jumps, throws what he's holding and lands with the next thing. The flag stands by itself for a moment.
   const jump = () => {
-    i = (i + 1) % names.length;
-    let swapped = false;
+    let changed = false;
     return play(1050, (t) => {
       const dip = 20 * bump(t, 0, 0.2) + 16 * bump(t, 0.8, 1);
       const f = clamp((t - 0.14) / 0.68);
       const up = 4 * f * (1 - f), air = 40 * up;
-      if (f >= 0.5 && !swapped) {
-        swapped = true;
+      if (f >= 0.5 && !changed) {
+        changed = true;
+        i = (i + 1) % names.length;
         e.hold(names[i]);
       }
       const reach = Math.min(1, up * 1.6), y = dip - air;
-      place(-98 + y - 118 * up, f * 360);
+      thing(0, -98 + y - 118 * up, f * 360, 1);
       shadow.setAttribute("opacity", 0.18 * up);
       e.draw({ hip: [0, -91 + y], footL: [-10 - 7 * up, -air - 5 * up, 14 * up], footR: [10 + 7 * up, -air, -8 * up], handL: [-31 - reach * 5, -92 + y - reach * 62], handR: [31 + reach * 5, -92 + y - reach * 62], tilt: 7 * Math.sin(f * Math.PI * 2), look: [0, -up * 1.6] });
     });
@@ -339,114 +452,157 @@ export function heroEngineer(button) {
 
   // Then he keeps three things in the air.
   async function juggle(cycles) {
-    if (calm.matches) return;
-    const j = new Juggler(e, [0, 1, 2].map((k) => names[(i + k) % names.length]));
+    const j = new Juggler(e, [0, 1, 2].map((n) => names[(i + n) % names.length]));
     const end = cycles * JUGGLE_CYCLE;
     e.back.replaceChildren();
     e.root.append(e.head);
     await play((end + 1.05) * 1000, (t) => j.draw(-0.45 + t * (end + 1.05), end));
     j.remove();
     e.hold(names[i]);
-    place(-98, 0);
-    e.draw(stand);
+    thing(0, -98, 0, 1);
+    e.draw(chest);
   }
 
-  // How he stands when nothing is happening: with his laptop, or with a flag.
-  let flag = null, wave = 0;
-  const pose = () => (flag ? { handL: [-30 - 12 * wave, -92 - 72 * wave], handR: [35, -112], elbowL: wave > 0.5 ? 1 : -1, tilt: -3 * wave } : { handL: [-31, -92], handR: [31, -92], elbowL: -1, tilt: 0 });
-  const rest = () => e.draw({ ...stand, ...pose(), kneeL: 1, kneeR: -1, lean: 0, turn: 0 });
-  const pole = (url) => {
-    e.back.replaceChildren();
-    e.back.setAttribute("transform", "translate(0 0)");
-    el("path", { d: "M35 0 V-212", stroke: "var(--ink)", "stroke-width": 3.4, "stroke-linecap": "round" }, e.back);
-    el("circle", { cx: 35, cy: -214, r: 4, fill: "var(--lily)" }, e.back);
-    const cloth = el("g", { class: "cloth" }, e.back);
-    el("image", { href: url, x: 37, y: -208, width: 72, height: 48, preserveAspectRatio: "none" }, cloth);
-    el("rect", { x: 37, y: -208, width: 72, height: 48, fill: "none", stroke: "var(--ink)", "stroke-width": 1.4 }, cloth);
-  };
-  const again = () => {
-    if (flag) pole(flag);
-    else {
-      e.hold(names[i]);
-      place(-98, 0);
-    }
-    rest();
+  // Both hands on the thing at his chest, or back to one hand on the flag.
+  const change = (ms, inward) => {
+    const from = [...hand], fell = empty();
+    if (fell) e.hold(names[i]);
+    return play(ms, (t) => {
+      const c = inward ? ease(t) : 1 - ease(t);
+      flag.setAttribute("transform", `translate(0 ${-15 * lift * (1 - c)})`);
+      thing(mix(from[0] - 1, 0, c), mix(fell ? -520 : from[1] - 19, -98, c), 0, mix(0.76, 1, c));
+      e.draw({ ...chest, y: 0, handL: [mix(from[0], -31, c), mix(from[1], -92, c)], handR: [mix(POLE[0], 31, c), mix(POLE[1], -92, c)] });
+    });
   };
 
-  async function perform(cycles = 4) {
+  async function perform(cycles = 3) {
     if (busy) return;
-    busy = true;
-    if (flag) {
+    if (calm.matches) { // no movement: the next thing is simply in his hand
+      i = (i + 1) % names.length;
       e.hold(names[i]);
-      place(-98, 0);
-      e.draw({ ...stand, elbowL: -1 });
+      return render(0);
     }
+    busy = true;
+    walk = null;
+    await change(300, true);
+    lift = 0;
     await jump();
     await juggle(cycles);
+    hand = [...PALM];
+    await change(300, false);
     busy = false;
-    again();
-    button.setAttribute("aria-label", flag ? "Engineer holding a flag. Press to make him jump and juggle." : `Engineer holding ${said[names[i]]}. Press to make him jump and juggle.`);
     e.blink();
+    next(round[k][0] === "juggle" ? k + 1 : 2); // he shows what he caught, and the round goes on
   }
   button.addEventListener("click", () => perform());
 
   // His eyes and head follow the pointer.
-  let step = 0, timer = 0;
   addEventListener("pointermove", (ev) => {
-    if (busy || timer || calm.matches || ev.pointerType === "touch") return;
+    if (ev.pointerType === "touch") return;
     const r = button.getBoundingClientRect();
     if (r.bottom < 0) return;
-    const dx = ev.clientX - (r.left + r.width / 2), dy = ev.clientY - (r.top + r.height * 0.3);
-    const k = Math.max(160, Math.hypot(dx, dy));
-    e.draw({ look: [dx / k, dy / k], tilt: (dx / k) * 6 });
+    const dx = ev.clientX - (r.left + r.width / 2), dy = ev.clientY - (r.top + r.height * 0.3), far = Math.max(160, Math.hypot(dx, dy));
+    mouse = [dx / far, dy / far];
+    mouseAt = clock;
   }, { passive: true });
 
-  if (!calm.matches) {
-    busy = true;
-    e.draw({ hip: [0, -900], footL: [-10, -900], footR: [10, -900], handL: [-31, -900], handR: [31, -900] });
-    place(-900, 0);
+  e.hold(names[0]);
+  k = 2;
+  render(0);
+  if (calm.matches) busy = false;
+  else {
+    e.draw({ y: -900 });
     setInterval(() => {
-      if (!busy && !timer && !document.hidden && button.getBoundingClientRect().bottom > 0) e.blink();
+      if (!busy && running()) e.blink();
     }, 3800);
   }
 
   return {
     perform,
+    // He drops onto the line, flag and all, and bends his knees.
     async land() {
       if (calm.matches) return;
-      await land();
+      go();
+      await play(760, (t) => {
+        const f = clamp(t / 0.52), air = 430 * (1 - f * f), dip = 24 * bump(t, 0.52, 1);
+        shadow.setAttribute("opacity", 0.16 * f * (t < 0.52 ? 1 : 0));
+        thing(PALM[0] - 1, PALM[1] - 19 + dip, 0, 0.76);
+        e.draw({ ...chest, y: -air, hip: [0, -91 + dip], footL: [-10 - 6 * (1 - f), 0, 16 * (1 - f)], footR: [10 + 6 * (1 - f), 0, -10 * (1 - f)], handL: [PALM[0], PALM[1] + dip], handR: [POLE[0], POLE[1] + dip * 0.6], look: [0, 1.2 * (1 - f)] });
+      });
       busy = false;
-      rest();
+      next(2);
+      go();
     },
     // The ground moved this many pixels to the right: he walks the other way to stay on top.
     stride(px) {
       if (busy || calm.matches || Math.abs(px) < 0.05) return;
       const dir = -Math.sign(px);
       step += Math.max(-0.07, Math.min(0.07, -px / (80 * (button.clientWidth / 200))));
-      wave = 0;
-      e.draw({ ...stand, ...e.walk(step), ...pose(), kneeL: -dir, kneeR: -dir, lean: 4 * dir, turn: dir, tilt: 3 * Math.sin(step * 4 * Math.PI) });
+      walk = { ...e.walk(step), kneeL: -dir, kneeR: -dir, lean: 4 * dir, turn: dir, tilt: 3 * Math.sin(step * 4 * Math.PI) };
+      if (!running()) render(0);
       clearTimeout(timer);
       timer = setTimeout(() => {
-        timer = 0;
-        if (!busy) rest();
+        walk = null;
+        if (!running() && !busy) render(0);
       }, 110);
     },
-    // He plants a flag and waves, or takes his laptop back.
-    async flag(url) {
-      flag = url;
-      wave = 0;
-      if (busy) return;
-      again();
-      if (!url || calm.matches) return;
-      await play(1700, (t) => {
-        if (busy || timer || flag !== url) return;
-        wave = Math.min(1, t * 6, (1 - t) * 6);
-        const p = pose();
-        p.handL[0] += 9 * wave * Math.sin(t * Math.PI * 8);
-        e.draw({ ...stand, ...p, kneeL: 1, kneeR: -1 });
+    // He lifts his flag and waves.
+    greet() {
+      if (busy || calm.matches) return;
+      if (!empty()) {
+        e.back.replaceChildren();
+        i = (i + 1) % names.length;
+      }
+      next(0);
+    },
+    pause(on) {
+      paused = on;
+      last = 0;
+      go();
+    },
+  };
+}
+
+// ---------------------------------------------------------------- the small one, who stands on the country you choose
+
+export function miniature(box) {
+  const svg = el("svg", { width: 10, height: 10, "aria-hidden": "true" }, box), S = 0.34;
+  const ring = el("ellipse", { rx: 9, ry: 5, fill: "none", stroke: "var(--lily)", "stroke-width": 3, opacity: 0 }, svg);
+  el("ellipse", { rx: 9, ry: 5, fill: "var(--lily)", stroke: "var(--bg)", "stroke-width": 2 }, svg);
+  const e = new Engineer(svg), flag = banner(e.root, 36, -222, 96);
+  e.root.insertBefore(flag, e.handL);
+  const stand = { s: S, hip: [0, -91], footL: [-10, 0], footR: [10, 0], handL: [-32, -100], handR: [36, -112], elbowL: -1, elbowR: -1 };
+  let me = 0;
+  box.hidden = true;
+  return {
+    at: (x, y) => (box.style.transform = `translate(${x}px, ${y}px)`),
+    leave() {
+      me++;
+      box.hidden = true;
+    },
+    // He drops onto the place, and waves.
+    async arrive() {
+      const now = ++me;
+      box.hidden = false;
+      box.classList.remove("said");
+      if (calm.matches) box.classList.add("said");
+      await play(420, (t) => {
+        if (now !== me) return;
+        const air = 190 * (1 - t * t);
+        e.draw({ ...stand, y: -air * S * 2, footL: [-16 + 6 * t, 0, 14 * (1 - t)], footR: [16 - 6 * t, 0, -10 * (1 - t)], handL: [-46, -150] });
       });
-      wave = 0;
-      if (!busy && !timer) rest();
+      if (now !== me) return;
+      box.classList.add("said");
+      await play(4200, (t) => {
+        if (now !== me) return;
+        const s = t * 4.2, w = calm.matches ? 0 : Math.min(1, s * 5, Math.max(0, (3 - s) * 4));
+        const out = Math.min(1, s / 0.7), dip = 13 * Math.max(0, Math.sin(Math.min(1, s / 0.28) * Math.PI));
+        ring.setAttribute("rx", 9 + 26 * out);
+        ring.setAttribute("ry", 5 + 14 * out);
+        ring.setAttribute("opacity", calm.matches ? 0 : 1 - out);
+        flag.wave(s);
+        e.draw({ ...stand, y: 0, hip: [0, -91 + dip], handL: [-32 - 13 * w + 10 * w * Math.sin(s * 10), -100 - 62 * w], elbowL: w > 0.5 ? 1 : -1, tilt: -4 * w });
+      });
     },
   };
 }

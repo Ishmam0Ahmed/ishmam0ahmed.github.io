@@ -1,0 +1,58 @@
+{
+  "title": "AI, ML and Software Engineer",
+  "summary": "Final-year Computer Science and Engineering student (Data Science major), graduating in 2027. I build AI models and the software around them, from raw data to a live demo, and test every model against a simpler baseline. I’m looking for AI Engineer, ML Engineer and Software Engineer roles.",
+  "projects": [
+    {
+      "id": "dhara",
+      "text": "Question answering over Bangladeshi law, in Bangla and English. It searches 1,702 passages of three laws. Answers judged correct rose from 36.8% to 82.3% against the same model without retrieval, and invented answers fell from 81.6% to 21.1%. I compared six retrievers on 153 questions.",
+      "tools": "Python, Qwen3-8B, bge-m3, BM25, reranking"
+    },
+    {
+      "id": "credit-risk-api",
+      "text": "A FastAPI service in Docker with a typed data contract, MLflow tracking, CI/CD, and drift and fairness monitoring. It answers in 4.7 ms (95th percentile, in-process). A quality gate blocked a weaker model. 59 automated tests.",
+      "tools": "Python, FastAPI, Docker, GitHub Actions"
+    },
+    {
+      "id": "explainable-credit-risk",
+      "text": "0.796 ROC AUC on 46,127 unseen applicants, against 0.719 for the average of outside credit scores. 1,018 features from 58.5 million rows of credit history, with SHAP reason codes, a points scorecard and a fairness audit.",
+      "tools": "LightGBM, SHAP, pandas"
+    },
+    {
+      "id": "retail-demand-forecasting",
+      "text": "A 16-day forecast for 1,782 store and product series. 11.9% WAPE, which is 20% less error than the best classical method, in a leakage-tested rolling backtest.",
+      "tools": "LightGBM, pandas"
+    },
+    {
+      "id": "hm-recommender",
+      "text": "Five candidate sources and a LambdaRank model on 31.8 million purchases. 57% higher MAP@12 than the best single model.",
+      "tools": "PyTorch, LightGBM, implicit"
+    },
+    {
+      "id": "likhi",
+      "text": "Turns Bangla typed in English letters into Bangla script. A 2.2-million-parameter Transformer with a Kneser-Ney language model gets 19.8% of words wrong in sentences, against 62.7% for spelling rules. It is 5.6 MB and runs in the browser.",
+      "tools": "PyTorch, JavaScript"
+    },
+    {
+      "id": "product-analytics",
+      "text": "110 million shop events in 22 SQL queries (funnels, cohorts, RFM), and an experiment on 90,189 players read with frequentist, bootstrap and Bayesian methods.",
+      "tools": "SQL, DuckDB, SciPy"
+    },
+    {
+      "id": "oral-cancer-detection",
+      "text": "Oral cancer in tissue images: 94.31% accuracy with five networks voting. With Hasnat Abdullah.",
+      "tools": "PyTorch, OpenCV"
+    },
+    {
+      "id": "xpencex",
+      "text": "An expense tracker with voice input, receipt photos and a Gemini assistant.",
+      "tools": "React, TypeScript, Firebase"
+    }
+  ],
+  "awards": [
+    "Dean’s List and 100% Merit Scholarship, East West University, Spring 2026",
+    "Medha Lalon Scholarship, East West University, Spring 2024 and Spring 2025",
+    "Cycling, intra-branch competition: first place in 2019 and second place in 2020",
+    "Member of the EWU Cyber Security Club",
+    "Languages: Bangla (native) and English (fluent)"
+  ]
+}

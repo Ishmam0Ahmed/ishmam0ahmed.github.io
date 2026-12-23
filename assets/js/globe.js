@@ -168,10 +168,14 @@ export class Globe {
         const t = Math.min(1, (now - start) / ms), at = way(ease(t));
         let d = at[0] - this.centre[0];
         d -= Math.round(d / 360) * 360;
-        this.centre = at;
-        this.on.turn?.(-d * RAD * this.r);
-        this.rush();
-        this.draw();
+        if (t === 1 || !this.slow || (this.odd = !this.odd)) { // a slow phone draws every other step
+          const before = performance.now();
+          this.centre = at;
+          this.on.turn?.(-d * RAD * this.r);
+          this.rush();
+          this.draw();
+          this.slow = performance.now() - before > 9;
+        }
         if (t < 1) this.id = requestAnimationFrame(step);
         else done(true);
       };
@@ -182,7 +186,7 @@ export class Globe {
   pick(id, still) {
     this.picked = id;
     const p = this.places.get(id);
-    return this.go(p ? [p.at[0], Math.max(-40, Math.min(50, p.at[1]))] : [HOME[0], 18], still);
+    return this.go(p ? [p.at[0], Math.max(-46, Math.min(60, p.at[1]))] : [HOME[0], 18], still);
   }
 
   listen() {

@@ -64,10 +64,9 @@ const ITEMS = {
         el("path", { d: `M${layers[i][0]} ${a} L${layers[i + 1][0]} ${b}`, stroke: "var(--ink)", "stroke-width": 1.6 }, g);
     layers.forEach(([x, ys], i) => ys.forEach((y) => el("circle", { cx: x, cy: y, r: 5, fill: i === 2 ? "var(--lily)" : "var(--ink)" }, g)));
   },
-  bangla: (g) => {
-    el("rect", { x: -27, y: -42, width: 54, height: 56, rx: 4, fill: "var(--lily)" }, g);
-    const t = el("text", { x: 0, y: 4, "text-anchor": "middle", "font-size": 44, "font-weight": 700, fill: "var(--on)", style: 'font-family:"Anek Bangla Names","Anek Bangla",sans-serif' }, g);
-    t.textContent = "ক";
+  chat: (g) => {
+    el("path", { d: "M-30 -42 h60 a6 6 0 0 1 6 6 v32 a6 6 0 0 1 -6 6 h-34 l-14 13 v-13 h-12 a6 6 0 0 1 -6 -6 v-32 a6 6 0 0 1 6 -6 z", fill: "var(--lily)" }, g);
+    for (const x of [-15, 0, 15]) el("circle", { cx: x, cy: -20, r: 4.6, fill: "var(--on)" }, g);
   },
   ruler: (g) => {
     el("rect", { x: -40, y: -18, width: 80, height: 24, rx: 2, fill: "var(--lily)" }, g);
@@ -300,8 +299,8 @@ export function heroEngineer(button) {
   const svg = el("svg", { viewBox: "-100 -250 200 250", "aria-hidden": "true" }, button);
   const shadow = el("ellipse", { cx: 0, cy: 1, rx: 30, ry: 4, fill: "var(--ink)", opacity: 0 }, svg);
   const e = new Engineer(svg);
-  const names = ["laptop", "data", "network", "wrench", "bangla", "server", "camera"];
-  const said = { laptop: "a laptop", data: "a database", network: "a neural network", wrench: "a wrench", bangla: "a Bangla letter", server: "a server", camera: "a camera" };
+  const names = ["laptop", "network", "chat", "server", "data", "wrench", "camera"];
+  const said = { laptop: "a laptop", data: "a database", network: "a neural network", wrench: "a wrench", chat: "a chatbot", server: "a server", camera: "a camera" };
   let i = 0, busy = false;
   const place = (y, turn) => e.back.setAttribute("transform", `translate(0 ${y}) rotate(${turn})`);
   const stand = { hip: [0, -91], footL: [-10, 0], footR: [10, 0], handL: [-31, -92], handR: [31, -92], tilt: 0, look: [0, 0] };
@@ -352,20 +351,49 @@ export function heroEngineer(button) {
     e.draw(stand);
   }
 
+  // How he stands when nothing is happening: with his laptop, or with a flag.
+  let flag = null, wave = 0;
+  const pose = () => (flag ? { handL: [-30 - 12 * wave, -92 - 72 * wave], handR: [35, -112], elbowL: wave > 0.5 ? 1 : -1, tilt: -3 * wave } : { handL: [-31, -92], handR: [31, -92], elbowL: -1, tilt: 0 });
+  const rest = () => e.draw({ ...stand, ...pose(), kneeL: 1, kneeR: -1, lean: 0, turn: 0 });
+  const pole = (url) => {
+    e.back.replaceChildren();
+    e.back.setAttribute("transform", "translate(0 0)");
+    el("path", { d: "M35 0 V-212", stroke: "var(--ink)", "stroke-width": 3.4, "stroke-linecap": "round" }, e.back);
+    el("circle", { cx: 35, cy: -214, r: 4, fill: "var(--lily)" }, e.back);
+    const cloth = el("g", { class: "cloth" }, e.back);
+    el("image", { href: url, x: 37, y: -208, width: 72, height: 48, preserveAspectRatio: "none" }, cloth);
+    el("rect", { x: 37, y: -208, width: 72, height: 48, fill: "none", stroke: "var(--ink)", "stroke-width": 1.4 }, cloth);
+  };
+  const again = () => {
+    if (flag) pole(flag);
+    else {
+      e.hold(names[i]);
+      place(-98, 0);
+    }
+    rest();
+  };
+
   async function perform(cycles = 4) {
     if (busy) return;
     busy = true;
+    if (flag) {
+      e.hold(names[i]);
+      place(-98, 0);
+      e.draw({ ...stand, elbowL: -1 });
+    }
     await jump();
     await juggle(cycles);
-    button.setAttribute("aria-label", `Engineer holding ${said[names[i]]}. Press to make him jump and juggle.`);
     busy = false;
+    again();
+    button.setAttribute("aria-label", flag ? "Engineer holding a flag. Press to make him jump and juggle." : `Engineer holding ${said[names[i]]}. Press to make him jump and juggle.`);
     e.blink();
   }
   button.addEventListener("click", () => perform());
 
   // His eyes and head follow the pointer.
+  let step = 0, timer = 0;
   addEventListener("pointermove", (ev) => {
-    if (busy || calm.matches || ev.pointerType === "touch") return;
+    if (busy || timer || calm.matches || ev.pointerType === "touch") return;
     const r = button.getBoundingClientRect();
     if (r.bottom < 0) return;
     const dx = ev.clientX - (r.left + r.width / 2), dy = ev.clientY - (r.top + r.height * 0.3);
@@ -377,17 +405,50 @@ export function heroEngineer(button) {
     busy = true;
     e.draw({ hip: [0, -900], footL: [-10, -900], footR: [10, -900], handL: [-31, -900], handR: [31, -900] });
     place(-900, 0);
-    setTimeout(async () => {
-      await land();
-      busy = false;
-      e.draw(stand);
-      setTimeout(() => perform(2), 250);
-    }, 80);
     setInterval(() => {
-      if (!busy && !document.hidden && button.getBoundingClientRect().bottom > 0) e.blink();
+      if (!busy && !timer && !document.hidden && button.getBoundingClientRect().bottom > 0) e.blink();
     }, 3800);
   }
-  return perform;
+
+  return {
+    perform,
+    async land() {
+      if (calm.matches) return;
+      await land();
+      busy = false;
+      rest();
+    },
+    // The ground moved this many pixels to the right: he walks the other way to stay on top.
+    stride(px) {
+      if (busy || calm.matches || Math.abs(px) < 0.05) return;
+      const dir = -Math.sign(px);
+      step += Math.max(-0.07, Math.min(0.07, -px / (80 * (button.clientWidth / 200))));
+      wave = 0;
+      e.draw({ ...stand, ...e.walk(step), ...pose(), kneeL: -dir, kneeR: -dir, lean: 4 * dir, turn: dir, tilt: 3 * Math.sin(step * 4 * Math.PI) });
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = 0;
+        if (!busy) rest();
+      }, 110);
+    },
+    // He plants a flag and waves, or takes his laptop back.
+    async flag(url) {
+      flag = url;
+      wave = 0;
+      if (busy) return;
+      again();
+      if (!url || calm.matches) return;
+      await play(1700, (t) => {
+        if (busy || timer || flag !== url) return;
+        wave = Math.min(1, t * 6, (1 - t) * 6);
+        const p = pose();
+        p.handL[0] += 9 * wave * Math.sin(t * Math.PI * 8);
+        e.draw({ ...stand, ...p, kneeL: 1, kneeR: -1 });
+      });
+      wave = 0;
+      if (!busy && !timer) rest();
+    },
+  };
 }
 
 // ---------------------------------------------------------------- the menu line: he walks along it as the page scrolls
@@ -505,6 +566,112 @@ export function builder(line, stops, tools) {
       });
     },
   };
+}
+
+// ---------------------------------------------------------------- the list of jobs: he hops to the line you press
+
+export function hopper(list, rows, tools) {
+  const svg = el("svg", { width: 10, height: 10, "aria-hidden": "true" }, list);
+  const e = new Engineer(svg);
+  let at = 0, run = null;
+  const floor = (i) => rows[i].offsetTop + rows[i].offsetHeight - 3;
+  const s = () => (list.clientWidth < 420 ? 0.36 : 0.42);
+  const show = (y, up = 0) => {
+    e.back.setAttribute("transform", "translate(0 -98)");
+    e.draw({ x: list.clientWidth - 44, y, s: s(), hip: [0, -91], footL: [-10 - 7 * up, -7 * up, 12 * up], footR: [10 + 7 * up, -2 * up, -8 * up], handL: [-29, -94], handR: [29, -94] });
+  };
+  e.hold(tools[0]);
+  show(floor(0));
+  return {
+    place: () => show(floor(at)),
+    go(i) {
+      run?.stop();
+      const a = e.p.y, b = floor(i);
+      at = i;
+      if (Math.abs(a - b) < 2) return e.hold(tools[i]);
+      let swapped = false;
+      run = play(420 + Math.abs(b - a) * 0.8, (t) => {
+        const up = 4 * t * (1 - t);
+        if (t > 0.5 && !swapped) {
+          swapped = true;
+          e.hold(tools[i]);
+        }
+        show(a + (b - a) * ease(t) - (34 + Math.abs(b - a) * 0.12) * up, up);
+      });
+    },
+  };
+}
+
+// ---------------------------------------------------------------- the cyclist: he rides in along the line; press him for another lap
+
+export function rider(button) {
+  button.hidden = false;
+  const road = button.parentNode;
+  const svg = el("svg", { viewBox: "-110 -240 220 240", "aria-hidden": "true" }, button);
+  const bike = el("g", {}, svg), wheels = [];
+  const R = 37, A = [-60, -R], B = [62, -R], C = [-4, -36], S = [-22, -92], H = [44, -104];
+  for (const [x, y] of [A, B]) {
+    el("circle", { cx: x, cy: y, r: R - 3, fill: "none", stroke: "var(--ink)", "stroke-width": 5 }, bike);
+    const w = el("g", {}, bike);
+    for (let k = 0; k < 5; k++) el("path", { d: `M0 0 L${(R - 5) * Math.cos((k * Math.PI * 2) / 5)} ${(R - 5) * Math.sin((k * Math.PI * 2) / 5)}`, stroke: "var(--soft)", "stroke-width": 1.8 }, w);
+    el("circle", { r: 4.5, fill: "var(--lily)" }, w);
+    wheels.push([w, x, y]);
+  }
+  const tube = (d, c = "var(--lily)", w = 6) => el("path", { d, fill: "none", stroke: c, "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round" }, bike);
+  tube(`M${A} L${S} L${C} L${A} M${S[0] + 1} ${S[1] + 8} L40 -88 L${C} M${B} L40 -92 L${H[0] - 5} ${H[1]}`);
+  tube(`M${S[0] - 12} ${S[1] - 3} H${S[0] + 12}`, "var(--ink)", 7);
+  tube(`M${H[0] - 8} ${H[1]} H${H[0] + 8}`, "var(--ink)", 6);
+  const crank = tube("", "var(--ink)", 4.5);
+  const e = new Engineer(svg);
+  // the cup he won, in his free hand
+  const cup = el("g", {}, e.back);
+  el("path", { d: "M-12 -40 Q-24 -40 -21 -29 Q-18 -21 -8 -22 M12 -40 Q24 -40 21 -29 Q18 -21 8 -22", fill: "none", stroke: "var(--lily)", "stroke-width": 3.6, "stroke-linecap": "round" }, cup);
+  el("path", { d: "M-13 -45 H13 Q13 -20 3 -16 V-6 H-3 V-16 Q-13 -20 -13 -45 Z", fill: "var(--lily)" }, cup);
+  el("path", { d: "M0 -39 l1.9 4 4.3 .5 -3.2 3 .9 4.3 -3.9 -2.2 -3.9 2.2 .9 -4.3 -3.2 -3 4.3 -.5 z", fill: "var(--on)" }, cup);
+  el("path", { d: "M-9 -5 H9 V1 H-9 Z", fill: "var(--ink)" }, cup);
+  const draw = (turn) => {
+    const r = 15, a = turn, p = [C[0] + r * Math.cos(a), C[1] + r * Math.sin(a)], q = [C[0] - r * Math.cos(a), C[1] - r * Math.sin(a)];
+    crank.setAttribute("d", `M${p} L${q}`);
+    for (const [w, x, y] of wheels) w.setAttribute("transform", `translate(${x} ${y}) rotate(${(a * 1.6 * 180) / Math.PI})`);
+    const bob = 1.2 * Math.sin(a * 2), hand = [-52, -172 + bob];
+    e.back.setAttribute("transform", `translate(${hand[0] - 1} ${hand[1] - 2})`);
+    e.draw({ hip: [S[0] + 2, S[1] - 12 + bob], footL: [q[0] - 3, q[1] + 4], footR: [p[0] - 3, p[1] + 4], kneeL: -1, kneeR: -1, lean: 10, turn: 1, handL: hand, handR: [H[0] - 2, H[1] - 3], elbowL: 1, elbowR: -1, tilt: -4 });
+  };
+  draw(0.6);
+  let turn = 0.6, busy = false;
+  const far = () => road.clientWidth - button.clientWidth;
+  const at = (x) => (button.style.transform = `translateX(${x}px)`);
+  const lap = async (from, to) => {
+    const d = to - from, k = button.clientWidth / 220;
+    const t0 = turn;
+    await play(Math.max(900, Math.abs(d) * 2.6), (t) => {
+      const u = 1 - (1 - t) ** 2;
+      at(from + d * u);
+      turn = t0 + (d * u) / (R * k * 1.6);
+      draw(turn);
+    });
+  };
+  const home = () => far() * 0.62;
+  if (calm.matches) at(home());
+  else at(-innerWidth);
+  const ride = async () => {
+    if (busy) return;
+    busy = true;
+    await lap(-button.clientWidth - road.getBoundingClientRect().left, home());
+    busy = false;
+  };
+  button.addEventListener("click", async () => {
+    if (busy) return;
+    busy = true;
+    if (!calm.matches) {
+      await lap(home(), innerWidth - road.getBoundingClientRect().left + 40);
+      busy = false;
+      await ride();
+    }
+    busy = false;
+  });
+  new ResizeObserver(() => { if (!busy && button.style.transform !== `translateX(${-innerWidth}px)`) at(home()); }).observe(road);
+  return ride;
 }
 
 // ---------------------------------------------------------------- the photographer: press him and he takes a picture

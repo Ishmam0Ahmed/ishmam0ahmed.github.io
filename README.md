@@ -94,7 +94,7 @@ Add these lines to that project:
 Open `data/profile.json` and find `"experience"`. Each entry looks like this. `when` and `text` are optional:
 
 ```json
-    { "role": "Tutor", "place": "Udvash Academic & Admission Care", "when": "2023 to 2024", "text": "Taught physics to HSC students." }
+    { "role": "Tutor", "place": "Iqra Coaching Center", "when": "2023 to 2024", "text": "Physics, Chemistry and ICT." }
 ```
 
 The steps under "How I build a model" are in the same file, under `"process"`.
@@ -129,6 +129,14 @@ Add the filter to the address: <https://ishmam0ahmed.github.io/#software> for so
 ### Awards, studies, teaching, email, headline
 
 All in `data/profile.json`. New award: edit the `Awards` text.
+
+### Change a greeting or your name in one language
+
+Open `data/names.json`. Each line is one language: `language` is its English name, `hello` is the greeting, and `name` is your name in that script. Languages that use English letters have no `name` line, so your name stays as it is. The font files hold only the letters used now, so if you add a new letter in another script, ask Claude to rebuild the fonts.
+
+### Change the hiring section, education or hobbies
+
+They are in `data/profile.json`, under `"roles"`, `"education"` and `"hobbies"`. In `"roles"`, each proof is a project's `id` and one sentence.
 
 ### Sheets, paper and blueprint
 
@@ -169,7 +177,7 @@ Needs only Python 3.9 or newer:
 python3 build.py --serve
 ```
 
-Open <http://localhost:8000>. The live Bangla typing box works only on the real site, because it loads the model from your Likhi project page.
+Open <http://localhost:8000>.
 
 ---
 
@@ -179,18 +187,22 @@ Open <http://localhost:8000>. The live Bangla typing box works only on the real 
 |---|---|
 | `data/projects.json` | Every project: text, links, tools, results |
 | `data/skills.json` | Skills, in groups |
-| `data/profile.json` | Name, headline, contact links, awards, studies, experience, build steps |
+| `data/profile.json` | Name, headline, email, social links, education, awards, hiring section, experience, hobbies, build steps |
+| `data/names.json` | Your name and the greeting in 69 languages |
 | `data/quality-gate.json` | The numbers behind the terminal's `test` command, from the credit risk API |
 | `data/scorecard.json` | Points for "Score an applicant", from the credit risk project |
 | `case-studies/*.md` | One file for each case study page |
-| `assets/files/` | The Data Scientist / AI-ML resume as a PDF, without the CGPA |
+| `assets/files/` | The AI, ML and software resume as a PDF, without the CGPA |
 | `assets/thumbs/` | Small picture for each project in "Everything I've built" |
 | `assets/images/`, `assets/og/` | Pictures (`-800` is the smaller copy for phones); `og` holds the previews shown on Facebook and LinkedIn |
 | `assets/profile/` | The four moving drawings that your GitHub profile page shows. Keep their names |
 | `assets/css/style.css` | Colours, type and layout, for paper (light) and blueprint (dark) |
 | `assets/js/engineer.js` | The drawn engineer and everything he does: landing, jumping, juggling, walking |
-| `assets/js/site.js` | Theme button, walking menu, build line, terminal, filters, skills, Likhi box, scorecard |
-| `assets/fonts/` | Anek Latin and Anek Bangla, with their open licence |
+| `assets/js/site.js` | Theme button, walking menu, hiring section, build line, terminal, filters, skills, scorecard |
+| `assets/js/globe.js`, `hello.js` | The globe, and the switch that turns your name into each language |
+| `assets/world/world.json`, `assets/flags/` | The map with its 203 countries and their languages, and the flags |
+| `assets/js/vendor/geo.js` | d3-geo and topojson-client, the open-source map tools the globe uses |
+| `assets/fonts/` | Anek Latin, and the small `name-*.woff2` files that hold only the letters of your name and greeting in other scripts, with their open licence |
 | `build.py` | Turns all of this into web pages |
 | `.github/workflows/deploy.yml` | Tells GitHub to build and publish after each change |
 

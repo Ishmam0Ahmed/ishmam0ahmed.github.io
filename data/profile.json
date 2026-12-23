@@ -1,24 +1,21 @@
 {
   "name": "Ishmam Ahmed",
-  "nameBangla": "ইসমাম আহমেদ",
   "siteUrl": "https://ishmam0ahmed.github.io",
-  "headline": "I build machine learning models, and I test each one against something simpler before I trust it.",
-  "intro": "Final-year CSE student in Dhaka, majoring in Data Science at East West University. I graduate in 2027 and I’m looking for Data Scientist and AI/ML Engineer roles.",
-  "seoTitle": "Ishmam Ahmed, Data Scientist and AI/ML Engineer in Dhaka",
-  "seoDescription": "Machine learning, NLP and data projects by Ishmam Ahmed, each with a live demo, the code and an honest baseline. Data Science student at East West University, graduating 2027.",
-  "email": "2023-2-60-198@std.ewubd.edu",
+  "headline": "I build AI models and the software around them, and I test each one against something simpler before I trust it.",
+  "intro": "Final-year Computer Science student in Dhaka, majoring in Data Science at East West University. I graduate in 2027 and I’m looking for AI Engineer, ML Engineer and Software Engineer roles.",
+  "seoTitle": "Ishmam Ahmed, AI, ML and Software Engineer in Dhaka",
+  "seoDescription": "AI, machine learning and software projects by Ishmam Ahmed, each with a live demo and its code. Computer Science student at East West University, graduating 2027.",
+  "email": "ishmam126ahmed@mail.com",
   "linkedin": "https://www.linkedin.com/in/ishmam0ahmed/",
   "github": "https://github.com/Ishmam0Ahmed",
+  "facebook": "https://www.facebook.com/share/1Ey9cy4gWg/",
+  "instagram": "https://www.instagram.com/ishmam.jpg",
   "resume": "/assets/files/Ishmam-Ahmed-CV.pdf",
   "photo": "/assets/images/ishmam-ahmed.webp",
   "photoAlt": "Ishmam Ahmed in a beige suit, with the Dhaka skyline at dusk behind him",
   "about": [
     {
-      "title": "East West University, Dhaka",
-      "text": "B.Sc. in Computer Science and Engineering, Data Science major. 2023 to 2027 (expected)."
-    },
-    {
-      "title": "Awards",
+      "title": "University awards",
       "text": "Dean’s List and 100% Merit Scholarship, Spring 2026. Medha Lalon Scholarship, Spring 2024 and Spring 2025."
     },
     {
@@ -26,33 +23,34 @@
       "text": "Capstone: reading antibiotic-susceptibility test plates with computer vision. Group paper: the energy use and carbon emissions of machine learning models."
     },
     {
-      "title": "Before university",
-      "text": "HSC, National Ideal School and College, 2022. SSC, Ideal School and College, 2020."
-    },
-    {
       "title": "Also",
-      "text": "Member of the EWU Cyber Security Club. Bangla (native) and English (fluent)."
+      "text": "Member of the EWU Cyber Security Club. I speak Bangla and fluent English."
     }
   ],
   "experience": [
     {
       "role": "Founder and Vice President",
       "place": "Ideal School and College Photography Club",
-      "text": "I founded the club, served as its vice president and took photographs."
+      "text": "I founded the club, served as its vice president and took photographs.",
+      "link": {
+        "text": "My photos on Instagram",
+        "url": "https://www.instagram.com/ishmam.jpg"
+      }
     },
     {
-      "role": "Tutor",
+      "role": "Tutor, Academic Care",
       "place": "Udvash Academic & Admission Care",
-      "text": "Academic and admission coaching for school and college students."
+      "text": "ICT and English."
     },
     {
       "role": "Tutor",
-      "place": "Ikra Coaching Center"
+      "place": "Iqra Coaching Center",
+      "text": "Physics, Chemistry and ICT."
     },
     {
       "role": "Private tutor",
-      "place": "Home tuition",
-      "text": "Many students over the years. For SSC ICT I teach the full syllabus, including the Python chapter, and set and grade the chapter exams."
+      "place": "SSC and HSC students",
+      "text": "Physics, Chemistry, ICT and English. For SSC ICT I also set and grade the chapter exams."
     }
   ],
   "process": [
@@ -91,6 +89,147 @@
       "tool": "server",
       "text": "The credit model runs as a service in Docker. Every push runs 59 tests, and a quality gate can say no.",
       "project": "credit-risk-api"
+    }
+  ],
+  "roles": [
+    {
+      "role": "AI Engineer",
+      "tool": "network",
+      "pitch": "I build with language models, and I check what they say.",
+      "proof": [
+        [
+          "dhara",
+          "Answers from the text of the law and cites the section. 82.3% correct with retrieval, 36.8% without. Invented answers fell from 81.6% to 21.1%."
+        ],
+        [
+          "likhi",
+          "A 2.2-million-parameter Transformer I trained, then shrank to 5.6 MB so it runs in a browser."
+        ],
+        [
+          "xpencex",
+          "Gemini turns voice, text and receipt photos into clean, structured expenses."
+        ]
+      ],
+      "skills": [
+        "RAG",
+        "Transformers",
+        "PyTorch",
+        "Python",
+        "JavaScript"
+      ]
+    },
+    {
+      "role": "ML Engineer",
+      "tool": "server",
+      "pitch": "I take a model from a notebook to a service that can be trusted.",
+      "proof": [
+        [
+          "credit-risk-api",
+          "FastAPI in Docker, 4.7 ms at the 95th percentile. A quality gate blocked a weaker model before it could ship."
+        ],
+        [
+          "hm-recommender",
+          "Two stages over 31.8 million purchases. 57% better than the best single model."
+        ],
+        [
+          "retail-demand-forecasting",
+          "1,782 series, 20% less error than the best classical method, with a test that proves nothing leaks from the future."
+        ]
+      ],
+      "skills": [
+        "FastAPI",
+        "Docker",
+        "MLflow",
+        "GitHub Actions",
+        "LightGBM"
+      ]
+    },
+    {
+      "role": "Software Engineer",
+      "tool": "laptop",
+      "pitch": "I write software that people can open, use and read.",
+      "proof": [
+        [
+          "credit-risk-api",
+          "A typed API with 59 automated tests that run on every push."
+        ],
+        [
+          "xpencex",
+          "A React and TypeScript app with accounts, charts and Excel files. Database rules keep each user’s data private."
+        ],
+        [
+          "ewu-library",
+          "Three user roles, six tables and fair waiting lists, in PHP and MySQL."
+        ]
+      ],
+      "skills": [
+        "Python",
+        "TypeScript",
+        "React",
+        "C++",
+        "SQL"
+      ]
+    },
+    {
+      "role": "Data Scientist",
+      "tool": "clipboard",
+      "pitch": "I ask the data a clear question, and I say how sure the answer is.",
+      "proof": [
+        [
+          "product-analytics",
+          "110 million shop events in 22 SQL queries, and an experiment on 90,189 players read in three ways."
+        ],
+        [
+          "explainable-credit-risk",
+          "0.796 ROC AUC on people the model had never seen, with a reason for every decision."
+        ],
+        [
+          "climate-trends",
+          "20,496 monthly weather records. Monthly highs in Bangladesh rose 0.23 °C per decade."
+        ]
+      ],
+      "skills": [
+        "SQL",
+        "pandas",
+        "A/B testing",
+        "statsmodels",
+        "SHAP"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "when": "2023 to 2027",
+      "place": "East West University, Dhaka",
+      "text": "B.Sc. in Computer Science and Engineering, Data Science major. I graduate in 2027."
+    },
+    {
+      "when": "2021 to 2022",
+      "place": "National Ideal School and College",
+      "text": "HSC, GPA 5.00 out of 5.00."
+    },
+    {
+      "when": "2010 to 2020",
+      "place": "Ideal School and College, Banasree branch",
+      "text": "SSC, GPA 5.00 out of 5.00."
+    }
+  ],
+  "hobbies": [
+    {
+      "title": "Photography",
+      "text": "I love it. I started my school’s photography club, and I still take pictures.",
+      "link": {
+        "text": "See my photos",
+        "url": "https://www.instagram.com/ishmam.jpg"
+      }
+    },
+    {
+      "title": "First place, cycling, 2019",
+      "text": "Intra-branch cycling competition, with the award and the certificate."
+    },
+    {
+      "title": "Second place, cycling, 2020",
+      "text": "The same competition a year later, with the award and the certificate."
     }
   ]
 }

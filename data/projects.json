@@ -2,7 +2,6 @@
   {
     "id": "dhara",
     "name": "Dhara",
-    "nameBangla": "ধারা",
     "category": "NLP",
     "featured": true,
     "short": "Bilingual question answering over Bangladeshi law",
@@ -11,7 +10,7 @@
     "demo": "https://ishmam0ahmed.github.io/dhara-rag/",
     "code": "https://github.com/Ishmam0Ahmed/dhara-rag",
     "image": "/assets/images/dhara.webp",
-    "imageAlt": "The Dhara demo: its name in English and Bangla above streams of section numbers",
+    "imageAlt": "Scales from the Dhara page. With the law library, 82% of answers are right. From memory, 37%",
     "metric": { "label": "Questions answered correctly", "before": "36.8%", "beforeName": "same model, no retrieval", "after": "82.3%", "scale": [0, 100] },
     "results": [
       { "label": "Answers correctly", "before": "36.8%", "after": "82.3%", "scale": [0, 100] },
@@ -104,7 +103,6 @@
   {
     "id": "likhi",
     "name": "Likhi",
-    "nameBangla": "লিখি",
     "category": "NLP",
     "featured": true,
     "short": "Banglish to Bangla, in the browser",
@@ -113,7 +111,7 @@
     "demo": "https://ishmam0ahmed.github.io/likhi-bangla-transliteration/",
     "code": "https://github.com/Ishmam0Ahmed/likhi-bangla-transliteration",
     "image": "/assets/images/likhi.webp",
-    "imageAlt": "Likhi turning a Banglish sentence into Bangla, with a list of other spellings open for one word",
+    "imageAlt": "Word error rates on test sentences, from 62.7% for spelling rules down to 19.8% for Likhi",
     "metric": { "label": "Words wrong in full sentences (lower is better)", "before": "62.7%", "beforeName": "spelling rules", "after": "19.8%", "scale": [100, 0] },
     "results": [
       { "label": "Words wrong in full sentences (lower is better)", "before": "62.7%", "after": "19.8%", "scale": [100, 0] },

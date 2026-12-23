@@ -239,6 +239,7 @@ def nav(profile, home):
 
 
 def contact(profile, projects, p=None):
+    social = "".join(f'<li><a href="{esc(profile[k])}">{n}</a></li>' for k, n in (("facebook", "Facebook"), ("instagram", "Instagram")) if profile.get(k))
     return f'''<footer id="contact" class="contact wrap">
 <h2 class="onrule">Let’s talk</h2>
 <div class="rule"><span class="sitter" aria-hidden="true"></span></div>
@@ -247,6 +248,7 @@ def contact(profile, projects, p=None):
 <li><a href="{esc(profile["linkedin"])}">LinkedIn</a></li>
 <li><a href="{esc(profile["github"])}">GitHub</a></li>
 <li><a href="{esc(profile["resume"])}">Resume (PDF)</a></li>
+{social}
 </ul>
 <p class="email"><span id="address">{esc(profile["email"])}</span> <button type="button" class="copy" hidden>Copy address</button></p>
 {title_block(profile, projects, p)}
@@ -294,6 +296,55 @@ def process(profile, projects):
 </section>'''
 
 
+def hello():
+    """The list of countries beside the globe. The greetings are in data/names.json."""
+    world = json.loads((ROOT / "assets/world/world.json").read_text(encoding="utf-8"))
+    options = "".join(f'<option value="{c[0]}">{esc(c[1])}</option>' for c in world["countries"])
+    return f'''<div class="hello"><label for="country">Say hello in your language</label>
+<select id="country"><option value="">Choose your country</option>{options}</select>
+<div class="answer" aria-live="polite"></div></div>'''
+
+
+def roles(profile, projects):
+    """What a recruiter is hiring for, and the projects that answer it."""
+    items = profile.get("roles")
+    if not items:
+        return ""
+    by = {p["id"]: p for p in projects}
+    buttons, panels = [], []
+    for i, x in enumerate(items, 1):
+        proof = []
+        for pid, text in x["proof"]:
+            if pid not in by:
+                raise DataError(f'data/profile.json, role "{x["role"]}": there is no project with the id "{pid}"')
+            p = by[pid]
+            proof.append(f'<li><a href="{esc(study_url(p) or p["code"])}">{esc(p["name"])}</a><p class="soft">{esc(text)}</p></li>')
+        buttons.append(f'<li><button type="button" class="role" data-tool="{esc(x["tool"])}" aria-controls="role{i}">{esc(x["role"])}</button></li>')
+        panels.append(f'<div class="rolepanel" id="role{i}"><h3 class="onlyplain">{esc(x["role"])}</h3><p class="pitch">{esc(x["pitch"])}</p><ul class="proof">{"".join(proof)}</ul><p class="soft">Tools: {esc(", ".join(x["skills"]))}.</p></div>')
+    return f'''
+<section id="roles" class="wrap block" aria-labelledby="hiring">
+<h2 id="hiring">What are you hiring for?</h2>
+<div class="rolegrid"><ul class="rolelist">{"".join(buttons)}</ul><div class="rolepanels" aria-live="polite">{"".join(panels)}</div></div>
+</section>'''
+
+
+def more_link(x):
+    return f' <a href="{esc(x["link"]["url"])}">{esc(x["link"]["text"])}</a>' if x.get("link") else ""
+
+
+def hobbies(profile):
+    items = profile.get("hobbies")
+    if not items:
+        return ""
+    rows = "".join(f'<li><h3>{esc(h["title"])}</h3><p class="soft">{esc(h["text"])}{more_link(h)}</p></li>' for h in items)
+    return f'''
+<section class="wrap block hobbies" aria-labelledby="off">
+<h2 id="off">Away from the screen</h2>
+<div class="road"><button type="button" class="rider" aria-label="Ishmam riding a bicycle with a trophy. Press for another lap." hidden></button><div class="rule"></div></div>
+<ul class="hangers">{rows}</ul>
+</section>'''
+
+
 def when(job):
     return f', {esc(job["when"])}' if job.get("when") else ""
 
@@ -304,7 +355,7 @@ def experience(profile):
         return ""
     rows = "".join(
         f'<li><h3>{esc(j["role"])}</h3><p class="place">{esc(j["place"])}{when(j)}</p>'
-        + (f'<p class="soft">{esc(j["text"])}</p>' if j.get("text") else "") + "</li>" for j in jobs)
+        + (f'<p class="soft">{esc(j["text"])}{more_link(j)}</p>' if j.get("text") else "") + "</li>" for j in jobs)
     return f'''
 <section id="experience" class="wrap block experience">
 <div>
@@ -324,7 +375,7 @@ def terminal(profile, skills, projects):
         "gate": load("quality-gate.json"),
     }
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    chips = "".join(f'<button type="button" data-run="{c}">{c}</button>' for c in ("projects", "test", "skills", "experience", "jump", "help"))
+    chips = "".join(f'<button type="button" data-run="{c}">{c}</button>' for c in ("projects", "test", "hello japan", "skills", "jump", "help"))
     return f'''
 <section class="wrap block termblock" aria-labelledby="term">
 <h2 id="term">Or ask the terminal</h2>
@@ -343,9 +394,9 @@ def terminal(profile, skills, projects):
 def home(profile, skills, projects):
     person = {
         "@context": "https://schema.org", "@type": "Person", "name": profile["name"],
-        "alternateName": profile.get("nameBangla"), "url": profile["siteUrl"],
+        "jobTitle": "AI and machine learning engineer", "email": profile["email"], "url": profile["siteUrl"],
         "image": profile["siteUrl"] + profile["photo"], "description": profile["seoDescription"],
-        "sameAs": [profile["linkedin"], profile["github"]],
+        "sameAs": [profile[k] for k in ("linkedin", "github", "facebook", "instagram") if profile.get(k)],
         "alumniOf": {"@type": "CollegeOrUniversity", "name": "East West University"},
         "knowsAbout": [s for g in skills for s in g["skills"]][:20],
     }
@@ -402,40 +453,30 @@ def home(profile, skills, projects):
         groups.append(f'<div class="skillgroup"><h3>{esc(g["group"])}</h3><ul class="tags">{"".join(tags)}</ul><p class="where" aria-live="polite"></p></div>')
 
     about = "".join(f'<div><h3>{esc(a["title"])}</h3><p class="soft">{esc(a["text"])}</p></div>' for a in profile["about"])
-    first, _, last = profile["name"].partition(" ")
-    likhi = next((p for p in projects if p["id"] == "likhi"), None)
-    typing = "" if not likhi else f'''
-<section class="wrap typing" aria-labelledby="try">
-<h2 id="try">Type Bangla in English letters</h2>
-<p class="soft">This is Likhi, one of the models above, running in your browser. Change the sentence and it loads (5.6 MB). Nothing you type leaves your device.</p>
-<label class="vh" for="banglish">Bangla written in English letters</label>
-<input id="banglish" type="text" value="ami apnader shathe kaj korte chai" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false">
-<div class="rule thin"></div>
-<p class="out" lang="bn" id="bangla" aria-live="polite">আমি আপনাদের সাথে কাজ করতে চাই</p>
-<p class="soft status" id="likhi-status" role="status">It says: I want to work with you.</p>
-</section>'''
-
-    return head(profile, profile["seoTitle"], profile["seoDescription"], "/", "home", ld) + nav(profile, True) + track([("about", "About"), ("projects", "Projects"), ("how", "How I build", 1), ("all", f"All {len(projects)}", 1), ("skills", "Skills"), ("experience", "Experience"), ("contact", "Contact")]) + f'''<main id="main">
+    education = "".join(f'<li><p class="when">{esc(e["when"])}</p><div><h3>{esc(e["place"])}</h3><p class="soft">{esc(e["text"])}</p></div></li>' for e in profile["education"])
+    return head(profile, profile["seoTitle"], profile["seoDescription"], "/", "home", ld) + nav(profile, True) + track([("about", "About"), ("roles", "Roles", 1), ("projects", "Projects"), ("how", "How I build", 1), ("all", f"All {len(projects)}", 1), ("skills", "Skills"), ("experience", "Experience"), ("contact", "Contact")]) + f'''<main id="main">
 <section class="hero wrap">
-<h1 class="onrule">{esc(first)} <span class="br"></span>{esc(last)}</h1>
-<div class="rule"><button type="button" class="engineer" id="engineer" aria-label="Engineer holding a laptop. Press to make him jump and juggle." hidden></button></div>
-<p class="bangla" lang="bn">{esc(profile["nameBangla"])}</p>
-<div class="intro">
+<div class="name"><p class="hi" aria-hidden="true"><span id="hi">Hello, I’m</span></p><h1 class="onrule"><span id="name">{esc(profile["name"])}</span></h1></div>
+<div class="man"><button type="button" class="engineer" id="engineer" aria-label="Engineer holding a laptop. Press to make him jump and juggle." hidden></button></div>
+<div class="rule"></div>
 <p class="say">{esc(profile["headline"])}</p>
-<div>
+<div class="intro">
 <p class="soft">{esc(profile["intro"])}</p>
 <p class="cta"><a class="btn main" href="#projects">See projects</a><a class="btn" href="{esc(profile["resume"])}" download>Download resume</a><a class="plainlink" href="#contact">Contact me</a></p>
+{hello()}
 </div>
-</div>
+<div class="globe"><canvas role="img" aria-label="A globe. The list called “Say hello in your language” does the same without it."></canvas><span class="pin" hidden></span><p class="soft hint">Turn the globe and press a country.</p></div>
 </section>
 
 <section id="about" class="wrap block about">
 {img(profile["photo"], profile["photoAlt"], "photo", lazy=False)}
 <div>
-<h2>Studying and researching</h2>
+<h2>Education</h2>
+<ol class="edu">{education}</ol>
 <div class="facts">{about}</div>
 </div>
 </section>
+{roles(profile, projects)}
 
 <section id="projects" class="wrap block">
 <h2 class="big">{count} projects, and what they had to beat</h2>
@@ -445,7 +486,6 @@ def home(profile, skills, projects):
 </div>
 </section>
 {process(profile, projects)}
-{typing}
 
 <section class="wrap block" aria-labelledby="all">
 <h2 id="all">Everything I’ve built</h2>
@@ -463,6 +503,7 @@ def home(profile, skills, projects):
 </section>
 {terminal(profile, skills, projects)}
 {experience(profile)}
+{hobbies(profile)}
 </main>
 ''' + contact(profile, projects)
 
@@ -513,7 +554,6 @@ def study(profile, p, projects):
         parts.append(result + widget)
     studies = [q for q in projects if study_url(q)]
     nxt = studies[(studies.index(p) + 1) % len(studies)]
-    bangla = f'<p class="bangla" lang="bn">{esc(p["nameBangla"])}</p>' if p.get("nameBangla") else ""
     demo = f'<a class="btn main" href="{esc(p["demo"])}">Open live demo</a>' if p.get("demo") else ""
     summary = p.get("summary", p["short"])
     longname = " long" if len(p["name"]) > 12 else ""
@@ -524,7 +564,6 @@ def study(profile, p, projects):
     return head(profile, f'{p["name"]}, a project by {profile["name"]}', summary, study_url(p), p["id"]) + nav(profile, False) + track(stops + [("contact", "Contact")]) + f'''<main id="main" class="wrap study">
 <h1 class="onrule{longname}">{esc(p["name"])}</h1>
 <div class="rule"></div>
-{bangla}
 <div class="intro">
 <p class="say">{esc(summary)}</p>
 <div><p class="cta">{demo}<a class="btn" href="{esc(p["code"])}">Read the code</a></p>{tools}</div>
@@ -552,6 +591,10 @@ def build():
         shutil.rmtree(OUT)
     OUT.mkdir()
     shutil.copytree(ROOT / "assets", OUT / "assets")
+    # the globe loads one file: the map, the countries, and the greetings from data/names.json
+    world = json.loads((ROOT / "assets/world/world.json").read_text(encoding="utf-8"))
+    world["names"] = load("names.json")
+    (OUT / "assets/world/world.json").write_text(json.dumps(world, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (OUT / "index.html").write_text(home(profile, skills, projects), encoding="utf-8")
     (OUT / "404.html").write_text(missing(profile, projects), encoding="utf-8")
     urls = ["/"]

@@ -11,7 +11,7 @@ Most Bangla typed on phones is written in English letters, and everyone spells i
 
 ## What I learned
 
-**A search limited to real words first made things worse.** It stopped early at common words, turning আমিনাকে into আমি. A penalty for those shortcuts fixed it, and it became the biggest gain after the language model.
+**A search limited to real words first made things worse.** It stopped early at common words, cutting “Aminake”, a name with a case ending, down to “ami”, which means “I”. A penalty for those shortcuts fixed it, and it became the biggest gain after the language model.
 
 **Check the sign of every tuned weight.** My first tuning run only allowed a bonus where a penalty was needed, so it could never find the right setting. Fixing it took word errors from 20.8% to 19.8%.
 

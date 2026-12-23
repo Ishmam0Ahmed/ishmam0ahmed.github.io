@@ -1,4 +1,5 @@
-import { heroEngineer, carrier, sitter, builder, photographer, strider, calm } from "./engineer.js";
+import { heroEngineer, carrier, sitter, builder, photographer, strider, hopper, rider, calm } from "./engineer.js";
+import { hello } from "./hello.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -31,7 +32,15 @@ themeButton.addEventListener("click", () => {
 
 // ---------------------------------------------------------------- the engineer
 const hero = $("#engineer");
-const jump = hero && heroEngineer(hero);
+const man = hero && heroEngineer(hero);
+let world = null;
+if (man) {
+  hello(man, calm).then((w) => (world = w)).catch(async () => { // no globe: he still lands and juggles
+    $(".globe").hidden = $(".hello").hidden = true;
+    await man.land();
+    man.perform(2);
+  });
+}
 const camera = $(".photographer");
 if (camera) photographer(camera);
 
@@ -148,6 +157,32 @@ if (line) {
   });
 }
 
+// ---------------------------------------------------------------- what are you hiring for: he hops to the job you press
+const jobs = $(".rolelist");
+if (jobs) {
+  const rows = $$(".role", jobs), panels = $$(".rolepanel");
+  const mark = (at) => {
+    rows.forEach((b, i) => b.setAttribute("aria-pressed", String(i === at)));
+    panels.forEach((d, i) => (d.hidden = i !== at));
+  };
+  mark(0);
+  document.fonts.ready.then(() => {
+    const h = hopper(jobs, rows, rows.map((b) => b.dataset.tool));
+    rows.forEach((b, i) => b.addEventListener("click", () => {
+      mark(i);
+      h.go(i);
+    }));
+    new ResizeObserver(h.place).observe(jobs);
+  });
+}
+
+// ---------------------------------------------------------------- away from the screen
+const bike = $(".rider");
+if (bike) {
+  const ride = rider(bike);
+  if (!calm.matches) seen($(".road"), ride, 0.4);
+}
+
 // ---------------------------------------------------------------- the terminal
 const term = $(".terminal");
 if (term) {
@@ -184,6 +219,15 @@ if (term) {
         print(["  " + m.verdict, "dim"]);
       }
     }],
+    hello: ["say it in another country, such as hello brazil", (q) => {
+      const c = world && q ? world.find(q) : null;
+      if (!c) return print(q ? "I don’t know that country. Try " : "Which country? Try ", ["hello japan", "hot"], " or ", ["hello brazil", "hot"], ".");
+      const n = world.names[c[2][0]];
+      print([`${c[1]}, ${n.language}`, "strong"]);
+      print(`${n.hello} ${n.name || "Ishmam Ahmed"}`);
+      hero.scrollIntoView({ block: "center", behavior: calm.matches ? "auto" : "smooth" });
+      setTimeout(() => world.choose(c[0]), 600);
+    }],
     skills: ["what I work with", () => d.skills.forEach(([g, list]) => print([`${g}: `, "strong"], list.join(", ")))],
     experience: ["teaching and photography", () => d.experience.forEach(([role, place]) => print([`${role}, `, "strong"], place))],
     contact: ["how to reach me", () => {
@@ -195,7 +239,7 @@ if (term) {
     jump: ["make the engineer at the top jump and juggle", () => {
       print("Up he goes.");
       hero.scrollIntoView({ block: "center", behavior: calm.matches ? "auto" : "smooth" });
-      setTimeout(jump, 700);
+      setTimeout(() => man.perform(), 700);
     }],
     theme: ["switch between paper and blueprint", () => {
       print(isDark() ? "Back on paper." : "Here’s the blueprint.");
@@ -212,7 +256,7 @@ if (term) {
     const from = screen.lastElementChild;
     const [word, ...rest] = text.toLowerCase().split(/\s+/);
     const project = find(word === "open" ? rest.join(" ") : text.toLowerCase());
-    if (Object.hasOwn(commands, word)) commands[word][1]();
+    if (Object.hasOwn(commands, word)) commands[word][1](rest.join(" "));
     else if (word === "open" && project) {
       print("Opening ", { text: project.name, url: project.url }, ".");
       location.href = project.url;
@@ -319,84 +363,6 @@ for (const group of $$(".skillgroup")) {
       a.textContent = name;
       where.append(a, i === list.length - 1 ? "." : i === list.length - 2 ? " and " : ", ");
     });
-  });
-}
-
-// ---------------------------------------------------------------- Likhi, loaded from its own project page on this site
-const input = $("#banglish");
-if (input) {
-  const out = $("#bangla"), status = $("#likhi-status");
-  const BASE = "/likhi-bangla-transliteration/app/";
-  let worker, ready = false, busy = false, want = null, id = 0, timer;
-  const fail = () => {
-    ready = false;
-    out.classList.remove("wait");
-    status.innerHTML = 'The model couldn’t load here. <a href="https://ishmam0ahmed.github.io/likhi-bangla-transliteration/">Open Likhi on its own page</a>.';
-  };
-  const send = () => {
-    if (!ready || busy || want === null) return;
-    busy = true;
-    worker.postMessage({ type: "convert", id: ++id, text: want });
-    want = null;
-  };
-  const start = async () => {
-    if (worker) return;
-    worker = true;
-    status.textContent = "Loading the model…";
-    try {
-      const ok = await fetch(`${BASE}model/config.json`);
-      if (!ok.ok) throw new Error("missing");
-      worker = new Worker(`${BASE}js/worker.js`, { type: "module" });
-    } catch {
-      return fail();
-    }
-    worker.onerror = fail;
-    worker.onmessage = ({ data: m }) => {
-      if (m.type === "progress") status.textContent = `Loading the model… ${Math.min(100, Math.round((100 * m.loaded) / m.total))}%`;
-      else if (m.type === "ready") {
-        ready = true;
-        send();
-      } else if (m.type === "result") {
-        busy = false;
-        out.textContent = m.parts.map((p) => p.text).join("") || " ";
-        const n = m.parts.filter((p) => p.roman).length;
-        status.textContent = n ? `${n} ${n === 1 ? "word" : "words"} in ${Math.max(1, Math.round(m.ms))} ms, on your device.` : "Type a few words.";
-        out.classList.toggle("wait", want !== null);
-        send();
-      } else if (m.type === "error") fail();
-    };
-    worker.postMessage({ type: "init", base: new URL(`${BASE}model/`, location.href).href });
-  };
-  // The example types itself once: each Bangla word appears when its English letters are in.
-  if (!calm.matches) {
-    const text = input.value, bangla = out.textContent.split(" ");
-    let live = true;
-    const finish = () => {
-      if (!live) return;
-      live = false;
-      input.value = text;
-      out.textContent = bangla.join(" ");
-    };
-    input.addEventListener("focus", finish, { once: true });
-    seen(input, async () => {
-      if (!live) return;
-      for (let n = 0; live && n <= text.length; n++) {
-        input.value = text.slice(0, n);
-        const words = n === text.length ? bangla.length : text.slice(0, n).split(" ").length - 1;
-        out.textContent = bangla.slice(0, words).join(" ") || "\u00a0";
-        await new Promise((done) => setTimeout(done, 55));
-      }
-      finish();
-    }, 1);
-  }
-  input.addEventListener("input", () => {
-    out.classList.add("wait");
-    start();
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      want = input.value;
-      send();
-    }, 120);
   });
 }
 

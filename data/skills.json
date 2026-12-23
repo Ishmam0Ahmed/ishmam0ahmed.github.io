@@ -1,6 +1,6 @@
 [
   {
-    "group": "Modelling",
+    "group": "AI and machine learning",
     "skills": ["Python", "PyTorch", "LightGBM", "scikit-learn", "TensorFlow", "SHAP", "OpenCV", "Transformers", "RAG"]
   },
   {
